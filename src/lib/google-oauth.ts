@@ -7,6 +7,7 @@ export function getApiDomain(): string {
   return apiBase.replace(/^https?:\/\//, '').replace(/\/+$/, '')
 }
 
-export function buildGoogleRedirectUri(orgId: string): string {
-  return `https://${getApiDomain()}/api/OauthCallback/org/${encodeURIComponent(orgId)}/action/GoogleCallback`
+// path คงที่ทุก org (ตรงกับ PortalSessionService.GoogleCallbackPathOrgPlaceholder) - org จริงส่งผ่าน state แทน
+export function buildGoogleRedirectUri(): string {
+  return `https://${getApiDomain()}/api/OauthCallback/org/dev-hubs.com/action/GoogleCallback`
 }

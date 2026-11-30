@@ -33,7 +33,7 @@ function RealmCreateContent() {
   const [copied, setCopied] = useState(false)
 
   const isGoogle = authType === 'Google'
-  const callbackUrl = useMemo(() => buildGoogleRedirectUri(id), [id])
+  const callbackUrl = useMemo(() => buildGoogleRedirectUri(), [])
 
   const isDirty = useMemo(() => !!realmName || !!description || !!googleClientId || !!googleClientSecret, [realmName, description, googleClientId, googleClientSecret])
   const { showConfirm, guardNavigation, confirmLeave, cancelLeave } = useUnsavedChanges(isDirty)

@@ -40,7 +40,7 @@ export default function RealmUpdatePage() {
   const [jsonViewOpen, setJsonViewOpen] = useState(false)
 
   const isGoogle = authType === 'Google'
-  const callbackUrl = useMemo(() => buildGoogleRedirectUri(id), [id])
+  const callbackUrl = useMemo(() => buildGoogleRedirectUri(), [])
 
   const copyCallbackUrl = () => {
     navigator.clipboard.writeText(callbackUrl)

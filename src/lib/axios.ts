@@ -105,9 +105,12 @@ client.interceptors.response.use(
     const { status, description, message } = data
     if (status === undefined || status === null) return response
     const statusUpper = typeof status === 'string' ? status.toUpperCase().replace(/\s+/g, '_') : ''
+    // Screaming-snake-case strings (OK, NOT_FOUND, ERROR_TOKEN_EXPIRED) are API envelope
+    // statuses. Mixed-case job statuses (Done, Failed, Pending) are NOT envelopes — a raw
+    // MJob response's own lifecycle status must pass through untouched, even when it's
+    // "Failed", or the UI treats a normal "view a failed job" load as a request error.
     const isScreamingCase = typeof status === 'string' && /^[A-Z][A-Z0-9_]*$/.test(status)
-    const ENVELOPE = new Set(['OK','SUCCESS','ERROR','FAILED','UNAUTHORIZED','FORBIDDEN','NOT_FOUND','VALIDATION_ERROR','BAD_REQUEST','INTERNAL_SERVER_ERROR'])
-    const isEnvelope = isScreamingCase || ENVELOPE.has(statusUpper) || statusUpper.startsWith('ERROR_') || statusUpper.startsWith('FAILED_')
+    const isEnvelope = isScreamingCase || statusUpper.startsWith('ERROR_') || statusUpper.startsWith('FAILED_')
     if (!isEnvelope) return response
     if (statusUpper === 'OK' || statusUpper === 'SUCCESS') return response
     const msg = description || message || `Operation failed: ${statusUpper}`

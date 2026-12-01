@@ -1,5 +1,5 @@
 import { client } from '@/lib/axios'
-import type { PortalSessionItem, GetPortalSessionsPayload } from './types'
+import type { PortalSessionItem, GetPortalSessionsPayload, SessionDailyStat } from './types'
 
 //orgId "global" ต้องไปทาง AdminPortalSession (/admin-api) เพราะ /api/PortalSession resolve org จาก URL ตรงๆ ไม่รู้จัก "global"
 function getBase(orgId: string) {
@@ -13,6 +13,10 @@ export const portalSessionApi = {
 
   getPortalSessionCount: (orgId: string, payload: GetPortalSessionsPayload = {}) =>
     client.post<number>(`${getBase(orgId)}/GetPortalSessionCount`, payload),
+
+  // for the dashboard's daily stacked bar chart by status
+  getPortalSessionDailyStats: (orgId: string, payload: GetPortalSessionsPayload = {}) =>
+    client.post<SessionDailyStat[]>(`${getBase(orgId)}/GetPortalSessionDailyStats`, payload),
 
   getPortalSessionById: (orgId: string, portalSessionId: string) =>
     client.get<{ status?: string; portalSession?: PortalSessionItem }>(`${getBase(orgId)}/GetPortalSessionById/${portalSessionId}`),

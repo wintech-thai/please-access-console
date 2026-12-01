@@ -3,8 +3,11 @@
 import React, { createContext, useContext, useEffect, useLayoutEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { applyTheme, DEFAULT_THEME } from '@/lib/brand-themes'
-import { resolveStorageUrl } from '@/lib/storage'
 import type { ThemeName } from '@/lib/brand-themes'
+
+// logoImageUrl is an <API-BASE>-prefixed placeholder the backend expects to be resolved
+// server-side (see src/app/api/brand-logo/route.ts), not a direct browser-loadable URL.
+const LOGO_URL = '/api/brand-logo'
 
 export interface BrandConfigData {
   brandName?: string
@@ -77,7 +80,7 @@ export function BrandProvider({ children, initialConfig = null }: { children: Re
     setMounted(true)
     if (initialConfig !== null) {
       if (initActive && initialConfig.brandConfig) {
-        const l = rawInitLogoUrl ? resolveStorageUrl(rawInitLogoUrl) : ''
+        const l = rawInitLogoUrl ? LOGO_URL : ''
         setCachedLogo(l)
         try { localStorage.setItem(CACHE_KEY, JSON.stringify({ n: initName, l })) } catch {}
       } else { try { localStorage.removeItem(CACHE_KEY) } catch {} }
@@ -100,7 +103,7 @@ export function BrandProvider({ children, initialConfig = null }: { children: Re
         applyBrandToDOM(data)
         const active = isConfigActive(data) && !!data.brandConfig
         if (active) {
-          const n = data.brandConfig!.brandName || ''; const l = data.brandConfig!.logoImageUrl ? resolveStorageUrl(data.brandConfig!.logoImageUrl) : ''
+          const n = data.brandConfig!.brandName || ''; const l = data.brandConfig!.logoImageUrl ? LOGO_URL : ''
           setCachedName(n); setCachedLogo(l); try { localStorage.setItem(CACHE_KEY, JSON.stringify({ n, l })) } catch {}
         } else { setCachedName(''); setCachedLogo(''); try { localStorage.removeItem(CACHE_KEY) } catch {} }
       }
@@ -111,7 +114,7 @@ export function BrandProvider({ children, initialConfig = null }: { children: Re
   useEffect(() => { if (!initialConfig) load() }, [])
 
   const active = isConfigActive(config)
-  const resolvedLogoUrl = mounted && active && config?.brandConfig?.logoImageUrl ? resolveStorageUrl(config.brandConfig.logoImageUrl) : ''
+  const resolvedLogoUrl = mounted && active && config?.brandConfig?.logoImageUrl ? LOGO_URL : ''
   const resolvedBrandName = active && config?.brandConfig?.brandName ? config.brandConfig.brandName : ''
   const logoUrl = (!mounted || loading || config === null) ? cachedLogo : resolvedLogoUrl
   const brandName = (loading || config === null) ? cachedName : resolvedBrandName

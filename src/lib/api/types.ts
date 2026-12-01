@@ -310,6 +310,13 @@ export interface GetPortalSessionsPayload {
   PortalPageCode?: string
   DateFrom?: string
   DateTo?: string
+  OrgIds?: string[]
+}
+
+export interface SessionDailyStat {
+  date: string
+  status?: string | null
+  count: number
 }
 
 // ─── Portal Realm ────────────────────────────────────────────────────────────

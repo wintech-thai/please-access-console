@@ -1,9 +1,8 @@
-'use client'
-
-import ComingSoon from '@/components/ComingSoon'
-import { useLang } from '@/context/LanguageContext'
+import { redirect } from 'next/navigation'
+import { isAdmin } from '@/lib/web-role'
+import ReportAnalyticComingSoon from './ComingSoon'
 
 export default function ReportAnalyticPage() {
-  const { t } = useLang()
-  return <ComingSoon title={t.nav.reportAnalytic} />
+  if (isAdmin) redirect('/report-analytic/api-monitoring')
+  return <ReportAnalyticComingSoon />
 }

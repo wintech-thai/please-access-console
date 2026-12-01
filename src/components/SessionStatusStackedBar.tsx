@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import clsx from 'clsx'
 
 export interface SessionDailyBucket {
@@ -42,6 +42,13 @@ export function SessionStatusStackedBar({
 }) {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null)
 
+  // Forces the bars to fully remount on every fresh `data` (refresh, login, filter change),
+  // so the grow-in CSS animation below replays from a real DOM insert every time — a React-state
+  // + rAF-driven transition raced with how fast the fetch resolved and sometimes never painted
+  // the "0%" frame before flipping to the target height, so it silently skipped the animation.
+  const [revision, setRevision] = useState(0)
+  useEffect(() => { setRevision((v) => v + 1) }, [data])
+
   const maxTotal = useMemo(() => {
     const totals = data.map((d) => STATUS_ORDER.reduce((s, st) => s + (d.counts[st.key] ?? 0), 0))
     return Math.max(1, ...totals)
@@ -52,6 +59,8 @@ export function SessionStatusStackedBar({
 
   return (
     <div className="w-full">
+      <style>{`@keyframes pa-bar-grow { from { height: 0%; } to { height: var(--bar-h); } }`}</style>
+
       {/* Legend */}
       <div className="flex items-center gap-4 mb-3 flex-wrap">
         {STATUS_ORDER.map((s) => (
@@ -68,7 +77,7 @@ export function SessionStatusStackedBar({
         ) : data.length === 0 ? (
           <div className="h-full flex items-center justify-center text-xs text-gray-300">{emptyLabel}</div>
         ) : (
-          <div className="h-full flex items-end gap-[2px]">
+          <div key={revision} className="h-full flex items-end gap-[2px]">
             {data.map((d, idx) => {
               const total = STATUS_ORDER.reduce((s, st) => s + (d.counts[st.key] ?? 0), 0)
               const colHeightPct = total > 0 ? Math.max(2, (total / maxTotal) * 100) : 0
@@ -80,8 +89,12 @@ export function SessionStatusStackedBar({
                   onMouseLeave={() => setHoverIdx((v) => (v === idx ? null : v))}
                 >
                   <div
-                    className="w-full flex flex-col-reverse rounded-t-[4px] overflow-hidden transition-opacity"
-                    style={{ height: `${colHeightPct}%` }}
+                    className="w-full flex flex-col-reverse rounded-t-[4px] overflow-hidden"
+                    style={{
+                      height: `${colHeightPct}%`,
+                      ['--bar-h' as string]: `${colHeightPct}%`,
+                      animation: `pa-bar-grow 700ms ease-out ${Math.min(idx * 12, 300)}ms both`,
+                    }}
                   >
                     {STATUS_ORDER.map((s) => {
                       const c = d.counts[s.key] ?? 0

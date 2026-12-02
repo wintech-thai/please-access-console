@@ -1,10 +1,8 @@
-'use client'
-
-import ComingSoon from '@/components/ComingSoon'
-import { useLang } from '@/context/LanguageContext'
+import { redirect } from 'next/navigation'
 import { isAdmin } from '@/lib/web-role'
+import SupportSettingComingSoon from './ComingSoon'
 
 export default function SupportSettingPage() {
-  const { t } = useLang()
-  return <ComingSoon title={isAdmin ? t.nav.supportSetting : t.nav.supportCase} />
+  if (isAdmin) redirect('/support-setting/configuration')
+  return <SupportSettingComingSoon />
 }

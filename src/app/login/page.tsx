@@ -51,8 +51,6 @@ function LoginForm() {
         style={{ background: 'linear-gradient(135deg, rgb(var(--color-primary-900)) 0%, rgb(var(--color-primary-800)) 40%, rgb(var(--color-primary-600)) 100%)' }}
       >
         <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.3) 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
-        <div className="absolute top-1/4 -left-20 w-80 h-80 bg-cyan-500 rounded-full opacity-10 blur-3xl animate-pulse" />
-        <div className="absolute bottom-1/4 right-0 w-64 h-64 bg-blue-500 rounded-full opacity-10 blur-3xl animate-pulse" />
 
         <div className="relative z-10 flex items-center gap-3">
           {logoUrl

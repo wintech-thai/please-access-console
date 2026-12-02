@@ -34,15 +34,44 @@ function extractSearch(esPayload: any): string | undefined {
   return mm?.multi_match?.query ?? mm?.match?.['data.userInfo.UserName'] ?? mm?.match?.['data.api.ApiName'] ?? mm?.match?.['data.CfClientIp']
 }
 
+function extractTermFilters(esPayload: any): { filterApi?: string; filterUser?: string; filterIp?: string; filterStatus?: number } {
+  const must: any[] = esPayload?.query?.bool?.must || []
+  const result: { filterApi?: string; filterUser?: string; filterIp?: string; filterStatus?: number } = {}
+  for (const clause of must) {
+    const term = clause?.term
+    if (!term) continue
+    if (term['data.api.ApiName.keyword']) result.filterApi = term['data.api.ApiName.keyword']
+    if (term['data.userInfo.UserName.keyword']) result.filterUser = term['data.userInfo.UserName.keyword']
+    if (term['data.ClientIp.keyword']) result.filterIp = term['data.ClientIp.keyword']
+    if (term['data.StatusCode'] !== undefined) result.filterStatus = Number(term['data.StatusCode'])
+  }
+  return result
+}
+
+function extractGroupBy(esPayload: any): string {
+  const field: string = esPayload?.aggs?.timeline?.aggs?.group_by_api?.terms?.field ?? ''
+  if (field.includes('UserName')) return 'user'
+  if (field.includes('ClientIp')) return 'ip'
+  if (field.includes('StatusCode')) return 'status'
+  return 'api'
+}
+
+function extractOrgIds(orgIds: any): string[] | undefined {
+  if (Array.isArray(orgIds) && orgIds.length > 0) return orgIds
+  return undefined
+}
+
 async function handlePostgres(req: NextRequest): Promise<Response> {
   const orgId = req.headers.get('x-org-id')
   if (!orgId) return NextResponse.json({ status: 'ERROR', message: 'Missing Org ID' }, { status: 400 })
 
   const body = await req.json()
-  const { esPayload } = body
+  const { esPayload, orgIds } = body
 
   const { fromDate, toDate } = extractTimeRange(esPayload)
   const interval = extractInterval(esPayload)
+  const groupBy = extractGroupBy(esPayload)
+  const { filterApi, filterUser, filterIp, filterStatus } = extractTermFilters(esPayload)
   const search = extractSearch(esPayload)
   const from: number = esPayload?.from ?? 0
   const size: number = esPayload?.size ?? 25
@@ -66,8 +95,13 @@ async function handlePostgres(req: NextRequest): Promise<Response> {
     Limit: returnDocs ? size : 0,
     Offset: returnDocs ? Math.floor(from / (size || 1)) + 1 : 1,
     ReturnDocs: returnDocs,
+    OrgIds: isAdmin ? extractOrgIds(orgIds) : undefined,
     Interval: interval,
-    GroupBy: 'api',
+    GroupBy: groupBy,
+    FilterApi: filterApi,
+    FilterUser: filterUser,
+    FilterIp: filterIp,
+    FilterStatus: filterStatus,
   }
 
   const auditLogUrl = isAdmin

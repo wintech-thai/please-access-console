@@ -437,3 +437,29 @@ export interface UpdatePortalPageThemePayload {
   Variables?: PortalPageThemeVariable[]
   HtmlTemplate?: string
 }
+
+export interface OrganizationPolicyData {
+  id?: string | null
+  orgId?: string | null
+  webWhitelistIps?: string | null
+  apiWhitelistIps?: string | null
+  webBlacklistIps?: string | null
+  apiBlacklistIps?: string | null
+  createdDate?: string | null
+}
+
+export interface OrganizationPolicyPayload {
+  WebWhitelistIps?: string
+  ApiWhitelistIps?: string
+  WebBlacklistIps?: string
+  ApiBlacklistIps?: string
+}
+
+export interface IpPolicyCheckResult {
+  status?: string | null
+  description?: string | null
+  isBlacklisted?: boolean
+  clientIp?: string | null
+  whitelistIps?: string | null
+  blacklistIps?: string | null
+}

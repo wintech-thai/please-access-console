@@ -9,6 +9,7 @@ import { ChevronLeft, Plus, Copy, Check, Ban, CheckCircle, Trash2, Key, Link2, X
 import clsx from 'clsx'
 import { useLang } from '@/context/LanguageContext'
 import RowActionsMenu from '@/components/RowActionsMenu'
+import TenantIpPolicyModal from '@/components/TenantIpPolicyModal'
 
 function processRegistrationUrl(raw: string): string {
   if (typeof window === 'undefined') return raw
@@ -106,6 +107,7 @@ function TenantUsersContent() {
   const [inviting, setInviting] = useState(false)
   const [registrationUrl, setRegistrationUrl] = useState<string | null>(null)
 
+  const [ipPolicyModal, setIpPolicyModal] = useState<'whitelist' | 'blacklist' | null>(null)
   const [confirm, setConfirm] = useState<{ title: string; onConfirm: () => void } | null>(null)
   const [resetLinkModal, setResetLinkModal] = useState<{ open: boolean; link?: string; loading?: boolean }>({ open: false })
   const [registerLinkModal, setRegisterLinkModal] = useState<{ open: boolean; link?: string; loading?: boolean }>({ open: false })
@@ -264,6 +266,10 @@ function TenantUsersContent() {
           cancelLabel={t.admin.cancel}
           confirmLabel={t.admin.yes}
         />
+      )}
+
+      {ipPolicyModal && tenant?.orgCustomId && (
+        <TenantIpPolicyModal orgId={tenant.orgCustomId} defaultTab={ipPolicyModal} onClose={() => setIpPolicyModal(null)} />
       )}
 
       {resetLinkModal.open && (
@@ -502,6 +508,24 @@ function TenantUsersContent() {
               </table>
             </div>
           )}
+        </div>
+
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 px-7 py-6">
+          <SectionHeader>{t.tenant.ipPolicySection}</SectionHeader>
+          <div className="flex gap-1">
+            <button
+              onClick={() => setIpPolicyModal('whitelist')}
+              className="px-4 py-1.5 text-sm font-semibold rounded-full text-gray-500 border border-gray-200 hover:bg-gray-50 transition-colors"
+            >
+              {t.tenant.ipPolicyWhitelistBtn}
+            </button>
+            <button
+              onClick={() => setIpPolicyModal('blacklist')}
+              className="px-4 py-1.5 text-sm font-semibold rounded-full text-gray-500 border border-gray-200 hover:bg-gray-50 transition-colors"
+            >
+              {t.tenant.ipPolicyBlacklistBtn}
+            </button>
+          </div>
         </div>
       </div>
     </div>

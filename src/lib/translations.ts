@@ -1112,6 +1112,15 @@ export const translations = {
       fieldApiIps: 'API IPs',
       noneSet: 'ไม่มีการตั้งค่า',
     },
+    blacklist: {
+      title: 'IP นี้ถูกระงับการใช้งาน',
+      description: 'ที่อยู่ IP ของคุณอยู่ในรายการ Blacklist จึงไม่สามารถเข้าใช้งานหน้านี้ได้ในขณะนี้',
+      clientIpLabel: 'IP ที่ตรวจพบ',
+      whitelistLabel: 'Whitelist IPs',
+      blacklistLabel: 'Blacklist IPs',
+      noneLabel: '-',
+      viewDetails: 'ดูรายละเอียด',
+    },
     signupConfirm: {
       title: 'ยืนยันการลงทะเบียน',
       subtitle: 'กรอกข้อมูลเพื่อสร้างบัญชีของคุณ',
@@ -2290,6 +2299,15 @@ export const translations = {
       fieldWebIps: 'Web IPs',
       fieldApiIps: 'API IPs',
       noneSet: 'None set',
+    },
+    blacklist: {
+      title: 'This IP is blocked',
+      description: 'Your IP address is on the blacklist, so you cannot access this page right now.',
+      clientIpLabel: 'Detected IP',
+      whitelistLabel: 'Whitelist IPs',
+      blacklistLabel: 'Blacklist IPs',
+      noneLabel: '-',
+      viewDetails: 'View details',
     },
     signupConfirm: {
       title: 'Complete Registration',

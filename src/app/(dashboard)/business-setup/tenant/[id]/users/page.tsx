@@ -269,7 +269,7 @@ function TenantUsersContent() {
       )}
 
       {ipPolicyModal && tenant?.orgCustomId && (
-        <TenantIpPolicyModal orgId={tenant.orgCustomId} defaultTab={ipPolicyModal} onClose={() => setIpPolicyModal(null)} />
+        <TenantIpPolicyModal orgId={tenant.orgCustomId} tab={ipPolicyModal} onClose={() => setIpPolicyModal(null)} />
       )}
 
       {resetLinkModal.open && (

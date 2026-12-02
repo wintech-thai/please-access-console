@@ -70,11 +70,10 @@ function IpTagInput({ label, value, onChange, disabled, tone }: { label: string;
   )
 }
 
-export default function TenantIpPolicyModal({ orgId, defaultTab, onClose }: { orgId: string; defaultTab: 'whitelist' | 'blacklist'; onClose: () => void }) {
+export default function TenantIpPolicyModal({ orgId, tab, onClose }: { orgId: string; tab: 'whitelist' | 'blacklist'; onClose: () => void }) {
   const { t } = useLang()
   const m = t.misc
   const tn = t.tenant
-  const [tab, setTab] = useState<'whitelist' | 'blacklist'>(defaultTab)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [policy, setPolicy] = useState<OrganizationPolicyData | null>(null)
@@ -123,26 +122,9 @@ export default function TenantIpPolicyModal({ orgId, defaultTab, onClose }: { or
     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
       <div className="w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden" onClick={e => e.stopPropagation()}>
         <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between">
-          <h3 className="text-base font-bold text-gray-900">{tn.ipPolicySection}</h3>
+          <h3 className="text-base font-bold text-gray-900">{isBlacklist ? m.tabBlacklist : m.tabWhitelist} — {tn.ipPolicySection}</h3>
           <button onClick={onClose} className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors">
             <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <div className="px-6 pt-4 flex gap-1">
-          <button
-            onClick={() => setTab('whitelist')}
-            className={clsx('px-4 py-1.5 text-sm font-semibold rounded-full transition-colors',
-              tab === 'whitelist' ? 'bg-primary-600 text-white shadow-sm' : 'text-gray-500 border border-gray-200 hover:bg-gray-50')}
-          >
-            {m.tabWhitelist}
-          </button>
-          <button
-            onClick={() => setTab('blacklist')}
-            className={clsx('px-4 py-1.5 text-sm font-semibold rounded-full transition-colors',
-              tab === 'blacklist' ? 'bg-primary-600 text-white shadow-sm' : 'text-gray-500 border border-gray-200 hover:bg-gray-50')}
-          >
-            {m.tabBlacklist}
           </button>
         </div>
 

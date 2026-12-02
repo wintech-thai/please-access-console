@@ -15,6 +15,23 @@ async function handler(request: NextRequest, { params }: { params: { path: strin
     'Onix-Application-Type': 'PLEASE-ACCESS',
   }
 
+  // Forward the real visitor IP/host info through to the backend, verbatim under the
+  // same header names — this proxy relay is a new "client" from the backend's point of
+  // view, so without this the backend only ever sees this Next.js pod's own internal
+  // cluster IP (breaks IP blacklist/audit logging and the "API" Client IP Source test).
+  const FORWARD_HEADERS = ['cf-connecting-ip', 'x-forwarded-for', 'x-forwarded-host']
+  for (const h of FORWARD_HEADERS) {
+    const v = request.headers.get(h)
+    if (v) headers[h] = v
+  }
+
+  // Proves to onix-api that this request genuinely came from our own trusted backend
+  // relay (not a spoofed direct call) — lets the blacklist middleware skip its check for
+  // this internal-to-internal traffic. MUTUAL_KEY is a server-only secret env var.
+  if (process.env.MUTUAL_KEY) {
+    headers['X-Forward-Mutual-Key'] = process.env.MUTUAL_KEY
+  }
+
   const incomingAuth = request.headers.get('Authorization')
   if (incomingAuth) {
     headers['Authorization'] = incomingAuth

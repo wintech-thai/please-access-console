@@ -1,5 +1,5 @@
 import { client } from '@/lib/axios'
-import type { TenantItem, GetTenantsPayload, AddTenantPayload, UpdateTenantPayload, MVOrganization, OrgUserItem, InviteOrgUserPayload } from './types'
+import type { TenantItem, GetTenantsPayload, AddTenantPayload, UpdateTenantPayload, MVOrganization, OrgUserItem, InviteOrgUserPayload, OrganizationPolicyData, OrganizationPolicyPayload } from './types'
 
 const ORG_BASE = '/admin-api/AdminOrganization/org/global/action'
 const ORG_TYPE = 'PLEASE-ACCESS'
@@ -46,4 +46,11 @@ export const tenantApi = {
 
   getOrgUserInviteLink: (orgCustomId: string, orgUserId: string) =>
     client.get<{ registrationUrl?: string }>(`${ORG_BASE}/GetOrgUserInviteLink/${orgCustomId}/${orgUserId}`),
+
+  // ── Organization Policy (IP whitelist/blacklist) ────────────────────────────
+  getOrganizationPolicy: (orgCustomId: string) =>
+    client.get<{ organizationPolicy?: OrganizationPolicyData }>(`${ORG_BASE}/GetOrganizationPolicy/${orgCustomId}`),
+
+  setOrganizationPolicy: (orgCustomId: string, payload: OrganizationPolicyPayload) =>
+    client.post<{ organizationPolicy?: OrganizationPolicyData }>(`${ORG_BASE}/SetOrganizationPolicy/${orgCustomId}`, payload),
 }

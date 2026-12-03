@@ -112,7 +112,11 @@ client.interceptors.response.use(
     const isScreamingCase = typeof status === 'string' && /^[A-Z][A-Z0-9_]*$/.test(status)
     const isEnvelope = isScreamingCase || statusUpper.startsWith('ERROR_') || statusUpper.startsWith('FAILED_')
     if (!isEnvelope) return response
-    if (statusUpper === 'OK' || statusUpper === 'SUCCESS') return response
+    // IP_BLACKLISTED / IP_NOT_WHITELISTED are CheckIpBlacklist's deliberate 200-OK result
+    // statuses (see OrganizationService.CheckIpBlacklist), not error envelopes — treating
+    // them as errors here made BlacklistContext's fail-open catch silently swallow a real
+    // "you are blocked" result and never show the banner.
+    if (statusUpper === 'OK' || statusUpper === 'SUCCESS' || statusUpper === 'IP_BLACKLISTED' || statusUpper === 'IP_NOT_WHITELISTED') return response
     const msg = description || message || `Operation failed: ${statusUpper}`
     return Promise.reject(new AxiosError(msg, statusUpper, response.config, response.request, response))
   },

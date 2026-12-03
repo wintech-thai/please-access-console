@@ -9,6 +9,7 @@ import { ChevronLeft, Plus, Copy, Check, Ban, CheckCircle, Trash2, Key, Link2, X
 import clsx from 'clsx'
 import { useLang } from '@/context/LanguageContext'
 import RowActionsMenu from '@/components/RowActionsMenu'
+import TenantIpPolicySection from '@/components/TenantIpPolicySection'
 
 function processRegistrationUrl(raw: string): string {
   if (typeof window === 'undefined') return raw
@@ -106,6 +107,7 @@ function TenantUsersContent() {
   const [inviting, setInviting] = useState(false)
   const [registrationUrl, setRegistrationUrl] = useState<string | null>(null)
 
+  const [ipPolicyTab, setIpPolicyTab] = useState<'whitelist' | 'blacklist'>('whitelist')
   const [confirm, setConfirm] = useState<{ title: string; onConfirm: () => void } | null>(null)
   const [resetLinkModal, setResetLinkModal] = useState<{ open: boolean; link?: string; loading?: boolean }>({ open: false })
   const [registerLinkModal, setRegisterLinkModal] = useState<{ open: boolean; link?: string; loading?: boolean }>({ open: false })
@@ -501,6 +503,29 @@ function TenantUsersContent() {
                 </tbody>
               </table>
             </div>
+          )}
+        </div>
+
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 px-7 py-6 space-y-4">
+          <SectionHeader>{t.tenant.ipPolicySection}</SectionHeader>
+          <div className="flex gap-1">
+            <button
+              onClick={() => setIpPolicyTab('whitelist')}
+              className={clsx('px-4 py-1.5 text-sm font-semibold rounded-full transition-colors',
+                ipPolicyTab === 'whitelist' ? 'bg-primary-600 text-white shadow-sm' : 'text-gray-500 border border-gray-200 hover:bg-gray-50')}
+            >
+              {t.tenant.ipPolicyWhitelistBtn}
+            </button>
+            <button
+              onClick={() => setIpPolicyTab('blacklist')}
+              className={clsx('px-4 py-1.5 text-sm font-semibold rounded-full transition-colors',
+                ipPolicyTab === 'blacklist' ? 'bg-primary-600 text-white shadow-sm' : 'text-gray-500 border border-gray-200 hover:bg-gray-50')}
+            >
+              {t.tenant.ipPolicyBlacklistBtn}
+            </button>
+          </div>
+          {tenant?.orgCustomId && (
+            <TenantIpPolicySection orgId={tenant.orgCustomId} tab={ipPolicyTab} />
           )}
         </div>
       </div>

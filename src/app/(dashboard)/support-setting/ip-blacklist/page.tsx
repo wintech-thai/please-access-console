@@ -142,20 +142,24 @@ function SelfIpPolicySection({ mode }: { mode: 'whitelist' | 'blacklist' }) {
       </div>
 
       <div className="p-6 space-y-5">
-        <IpTagInput
-          label={m.fieldWebIps}
-          value={parseCsvList(orgPolicy?.[webField])}
-          onChange={next => handleUpdate(webField, next)}
-          disabled={saving}
-          tone={mode}
-        />
-        <IpTagInput
-          label={m.fieldApiIps}
-          value={parseCsvList(orgPolicy?.[apiField])}
-          onChange={next => handleUpdate(apiField, next)}
-          disabled={saving}
-          tone={mode}
-        />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <IpTagInput
+            label={m.fieldWebIps}
+            hint={m.hintIpFormat}
+            value={parseCsvList(orgPolicy?.[webField])}
+            onChange={next => handleUpdate(webField, next)}
+            disabled={saving}
+            tone={mode}
+          />
+          <IpTagInput
+            label={m.fieldApiIps}
+            hint={m.hintIpFormat}
+            value={parseCsvList(orgPolicy?.[apiField])}
+            onChange={next => handleUpdate(apiField, next)}
+            disabled={saving}
+            tone={mode}
+          />
+        </div>
         {isBlacklist && (
           <div className="flex items-start gap-2.5 bg-amber-50 border border-amber-200 rounded-lg px-4 py-3">
             <svg className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

@@ -1,9 +1,8 @@
 import ReportAnalyticSidebar from '@/components/ReportAnalyticSidebar'
-import { isAdmin } from '@/lib/web-role'
 
-// Operation Reports are Admin-only; Tenant keeps the plain ComingSoon page.
+// Resource Monitoring is Admin-only (infra-level, not a Tenant concern); API Monitoring
+// is shared. ReportAnalyticSidebar itself hides the Resource Monitoring entry for Tenant.
 export default function ReportAnalyticLayout({ children }: { children: React.ReactNode }) {
-  if (!isAdmin) return <>{children}</>
   return (
     <div className="flex flex-1 overflow-hidden -m-4 sm:-m-6">
       <ReportAnalyticSidebar />

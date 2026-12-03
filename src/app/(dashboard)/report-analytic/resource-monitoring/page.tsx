@@ -1,12 +1,14 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { RefreshCcw, Cpu, MemoryStick } from 'lucide-react'
 import clsx from 'clsx'
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ReferenceLine,
 } from 'recharts'
 import { useLang } from '@/context/LanguageContext'
+import { isAdmin } from '@/lib/web-role'
 import { AdvancedTimeRangeSelector, type TimeRangeValue } from '@/components/AdvancedTimeRangeSelector'
 import {
   queryPrometheus, queryRangePrometheus, getLabelValues,
@@ -313,8 +315,15 @@ function ResourceSection({
 }
 
 export default function ResourceMonitoringPage() {
+  const router = useRouter()
+  // Resource Monitoring (infra-level) is Admin-only — a Tenant hitting this route
+  // directly (bookmark, typed URL) would otherwise bypass the sidebar's own hiding of
+  // this link.
+  useEffect(() => { if (!isAdmin) router.replace('/report-analytic') }, [router])
   const { t } = useLang()
   const rm = t.resourceMonitoring
+
+  if (!isAdmin) return null
 
   const [namespaces, setNamespaces] = useState<string[]>([])
   const [namespace, setNamespace] = useState<string>(ALL_NS)

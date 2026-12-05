@@ -136,7 +136,9 @@ function NotiEventListContent() {
   }
 
   useEffect(() => { fetchData() }, [])
-  useEffect(() => { fetchData() }, [page, itemsPerPage])
+  // also re-run on a fresh ?highlight= — a client-side nav back from create/update can land on
+  // this same route within Next's router-cache staleTime, so [page, itemsPerPage] alone won't change
+  useEffect(() => { fetchData() }, [page, itemsPerPage, highlightIdParam])
 
   useEffect(() => {
     if (!highlightIdParam) return

@@ -196,7 +196,9 @@ function NotiChannelListContent() {
   }
 
   useEffect(() => { fetchData(); fetchChannelTypes() }, [])
-  useEffect(() => { fetchData() }, [page, itemsPerPage])
+  // also re-run on a fresh ?highlight= — a client-side nav back from create/update can land on
+  // this same route within Next's router-cache staleTime, so [page, itemsPerPage] alone won't change
+  useEffect(() => { fetchData() }, [page, itemsPerPage, highlightIdParam])
 
   const handleSearch = () => { setPage(1); fetchData(1, searchTerm, statusFilter) }
 

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef, useCallback, Suspense } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useLang } from '@/context/LanguageContext'
 import { useHighlightRow } from '@/hooks/useHighlightRow'
@@ -118,6 +118,7 @@ function ThreeDotMenu({ onView }: { onView: () => void }) {
 function SupportCaseContent() {
   const { lang } = useLang()
   const router = useRouter()
+  const searchParams = useSearchParams()
   const isth = lang === 'th'
   const { selectedRowId, handleRowSelect } = useHighlightRow()
 
@@ -166,7 +167,9 @@ function SupportCaseContent() {
     }
   }, [itemsPerPage, statusFilter, timeRange])
 
-  useEffect(() => { fetchCases(page, appliedSearch, statusFilter, timeRange) }, [page, itemsPerPage])
+  // re-run on a fresh ?highlight= too — a client-side nav back from create/update can land on this
+  // same route within Next's router-cache staleTime, so [page, itemsPerPage] alone never changes
+  useEffect(() => { fetchCases(page, appliedSearch, statusFilter, timeRange) }, [page, itemsPerPage, searchParams.get('highlight')])
   useOrgChange(() => { setAppliedSearch(''); fetchCases(1, '', 'All', timeRange) })
 
   const handleSearchTrigger = () => {

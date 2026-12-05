@@ -51,9 +51,10 @@ export default function CreateSupportCasePage() {
     setSaving(true)
     try {
       const description = descRef.current?.getContent() ?? ''
-      await supportCaseApi.addCase({ Subject: subject.trim(), Priority: priority, Description: description })
+      const res = await supportCaseApi.addCase({ Subject: subject.trim(), Priority: priority, Description: description })
       toast.success(isth ? 'สร้าง Case สำเร็จ' : 'Case created successfully')
-      router.push('/support-setting')
+      const newId = res.data?.caseManagement?.id
+      router.push(newId ? `/support-setting?highlight=${newId}` : '/support-setting')
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : (isth ? 'เกิดข้อผิดพลาด กรุณาลองใหม่' : 'Something went wrong'))
       setSaving(false)

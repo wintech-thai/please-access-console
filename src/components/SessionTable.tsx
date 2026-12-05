@@ -45,7 +45,7 @@ function StatusBadge({ status, createdDate, statusDesc }: { status?: string | nu
     : lower === 'failed'
       ? { bg: 'bg-red-50 text-red-700 ring-red-200', dot: 'bg-red-500' }
       : lower === 'rejected'
-        ? { bg: 'bg-gray-100 text-gray-600 ring-gray-300', dot: 'bg-gray-400' }
+        ? { bg: 'bg-red-50 text-red-700 ring-red-200', dot: 'bg-red-500' }
         : { bg: 'bg-amber-50 text-amber-700 ring-amber-200', dot: 'bg-amber-400' }
   if ((lower === 'failed' || lower === 'rejected') && statusDesc) {
     return (

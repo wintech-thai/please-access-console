@@ -7,6 +7,9 @@ const nextConfig = {
     // Without this, webpack bundles `ws` for instrumentation.ts and breaks its
     // native bufferutil addon ("bufferUtil.unmask is not a function").
     serverComponentsExternalPackages: ['ws', 'bufferutil', 'utf-8-validate'],
+    // Disables the client Router Cache so a create/update redirect back to a list
+    // always re-renders fresh instead of silently reusing a stale cached visit.
+    staleTimes: { dynamic: 0, static: 0 },
   },
 }
 

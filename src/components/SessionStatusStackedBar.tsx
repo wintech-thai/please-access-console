@@ -19,6 +19,7 @@ interface StatusSpec {
 const STATUS_ORDER: StatusSpec[] = [
   { key: 'Authorized', label: 'Authorized', colorClass: 'bg-emerald-500', hex: '#10b981' },
   { key: 'Pending', label: 'Pending', colorClass: 'bg-amber-400', hex: '#fbbf24' },
+  { key: 'Rejected', label: 'Rejected', colorClass: 'bg-gray-400', hex: '#9ca3af' },
   { key: 'Failed', label: 'Failed', colorClass: 'bg-red-500', hex: '#ef4444' },
 ]
 

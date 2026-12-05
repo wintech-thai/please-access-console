@@ -34,7 +34,9 @@ export default function PortalPageUpdatePage() {
   const [redirectUrlValue, setRedirectUrlValue] = useState('')
   const [isDefault, setIsDefault] = useState(false)
   const [isEnabled, setIsEnabled] = useState(true)
+  const [expireMinute, setExpireMinute] = useState('60')
   const [error, setError] = useState('')
+  const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
   const [realms, setRealms] = useState<RealmItem[]>([])
   const [realmsLoaded, setRealmsLoaded] = useState(false)
@@ -56,6 +58,7 @@ export default function PortalPageUpdatePage() {
       setRedirectUrlValue(page?.redirectUrlValue ?? '')
       setIsDefault(page?.isDefault ?? false)
       setIsEnabled(page?.isEnabled ?? true)
+      setExpireMinute(page?.expireMinute != null ? String(page.expireMinute) : '60')
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : tp.failedToLoad)
     } finally {
@@ -97,8 +100,9 @@ export default function PortalPageUpdatePage() {
       redirectUrlMode !== (original.redirectUrlMode ?? 'Direct') ||
       redirectUrlValue !== (original.redirectUrlValue ?? '') ||
       isDefault !== (original.isDefault ?? false) ||
-      isEnabled !== (original.isEnabled ?? true)
-  }, [original, code, authMethod, themeMode, theme, themeId, realmId, language, redirectUrlMode, redirectUrlValue, isDefault, isEnabled])
+      isEnabled !== (original.isEnabled ?? true) ||
+      expireMinute !== String(original.expireMinute ?? 60)
+  }, [original, code, authMethod, themeMode, theme, themeId, realmId, language, redirectUrlMode, redirectUrlValue, isDefault, isEnabled, expireMinute])
 
   const { showConfirm, guardNavigation, confirmLeave, cancelLeave } = useUnsavedChanges(isDirty)
 
@@ -111,6 +115,9 @@ export default function PortalPageUpdatePage() {
     if (!/^[a-zA-Z0-9-]+$/.test(trimmed)) { setError(tp.codeInvalid); return }
     //ไม่มีอะไรเปลี่ยนจริง ไม่ต้องยิง API หรือขึ้น toast กลับไปหน้า list เฉยๆ
     if (!isDirty || !original) { router.push(`/business-setup/tenant/${id}/portal-pages`); return }
+    const expireVal = parseInt(expireMinute)
+    if (isNaN(expireVal) || expireVal < 5 || expireVal > 1440) { setErrors({ expireMinute: tp.expireMinuteInvalid }); return }
+    setErrors({})
     setSaving(true)
     try {
       await portalPageApi.updatePortalPageById(id, portalPageId, {
@@ -122,6 +129,7 @@ export default function PortalPageUpdatePage() {
         Language: language,
         RedirectUrlMode: redirectUrlValue ? redirectUrlMode : null,
         RedirectUrlValue: redirectUrlValue || null,
+        ExpireMinute: expireVal,
       })
       if (isDefault && !original.isDefault) await portalPageApi.setDefaultPortalPageById(id, portalPageId)
       if (isEnabled !== original.isEnabled) {
@@ -213,6 +221,18 @@ export default function PortalPageUpdatePage() {
                 />
               </div>
               <p className="text-xs text-gray-400 mt-1">{redirectUrlMode === 'Direct' ? tp.redirectUrlHintDirect : tp.redirectUrlHintParameter}</p>
+            </FormField>
+
+            <FormField label={tp.fieldExpireMinute} required>
+              <input
+                type="number"
+                min={5}
+                max={1440}
+                value={expireMinute}
+                onChange={e => { setExpireMinute(e.target.value); setErrors(p => ({ ...p, expireMinute: '' })) }}
+                className={clsx(inputCls, errors.expireMinute && 'border-red-400 focus:ring-red-400')}
+              />
+              {errors.expireMinute ? <p className="text-red-500 text-xs mt-1">{errors.expireMinute}</p> : <p className="text-xs text-gray-400 mt-1">{tp.fieldExpireMinuteHint}</p>}
             </FormField>
 
             <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">

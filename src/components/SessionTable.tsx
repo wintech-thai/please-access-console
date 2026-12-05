@@ -1,13 +1,16 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { Search, Eye, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Search, Eye, ChevronLeft, ChevronRight, Ban } from 'lucide-react'
 import clsx from 'clsx'
 import { toast } from 'sonner'
 import { portalSessionApi } from '@/lib/api/portal-session.api'
 import type { PortalSessionItem } from '@/lib/api/types'
 import { useLang } from '@/context/LanguageContext'
+import { isAdmin } from '@/lib/web-role'
 import SessionFlyout from '@/components/SessionFlyout'
+import RowActionsMenu from '@/components/RowActionsMenu'
+import RejectReasonModal from '@/components/RejectReasonModal'
 import { AdvancedTimeRangeSelector, type TimeRangeValue } from '@/components/AdvancedTimeRangeSelector'
 
 function getTimeFilter(tr: TimeRangeValue): { dateFrom: string; dateTo: string } {
@@ -41,8 +44,10 @@ function StatusBadge({ status, createdDate, statusDesc }: { status?: string | nu
     ? { bg: 'bg-emerald-50 text-emerald-700 ring-emerald-200', dot: 'bg-emerald-500' }
     : lower === 'failed'
       ? { bg: 'bg-red-50 text-red-700 ring-red-200', dot: 'bg-red-500' }
-      : { bg: 'bg-amber-50 text-amber-700 ring-amber-200', dot: 'bg-amber-400' }
-  if (lower === 'failed' && statusDesc) {
+      : lower === 'rejected'
+        ? { bg: 'bg-gray-100 text-gray-600 ring-gray-300', dot: 'bg-gray-400' }
+        : { bg: 'bg-amber-50 text-amber-700 ring-amber-200', dot: 'bg-amber-400' }
+  if ((lower === 'failed' || lower === 'rejected') && statusDesc) {
     return (
       <div className="flex flex-col gap-0.5 items-start max-w-[200px]">
         <span className={clsx('inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ring-1', cfg.bg)}>
@@ -96,6 +101,8 @@ export default function SessionTable({ orgId, showOrgColumn }: { orgId: string; 
   const [statusFilter, setStatusFilter] = useState('')
   const [total, setTotal] = useState(0)
   const [selected, setSelected] = useState<PortalSessionItem | null>(null)
+  const [rejectTarget, setRejectTarget] = useState<PortalSessionItem | null>(null)
+  const [rejectLoading, setRejectLoading] = useState(false)
   const SS_KEY = `access_session_highlight_${orgId}`
   const SS_DATE_KEY = `access_session_daterange_${orgId}`
   const [selectedRowId, setSelectedRowId] = useState<string | null>(null)
@@ -162,6 +169,26 @@ export default function SessionTable({ orgId, showOrgColumn }: { orgId: string; 
     fetchSessions(1, searchTerm)
   }
 
+  const handleReject = async (reason: string) => {
+    if (!rejectTarget) return
+    setRejectLoading(true)
+    try {
+      const res = await portalSessionApi.rejectPortalSessionById(rejectTarget.portalSessionId, reason)
+      const data = res.data
+      if (data?.status === 'OK') {
+        toast.success(ts.rejectSuccess)
+        setRejectTarget(null)
+        fetchSessions()
+      } else {
+        toast.error(data?.description ?? ts.rejectFailed)
+      }
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : ts.rejectFailed)
+    } finally {
+      setRejectLoading(false)
+    }
+  }
+
   const formatDate = (d?: string | null) => {
     if (!d) return '—'
     try { return new Date(d).toLocaleString('th-TH', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }
@@ -191,6 +218,7 @@ export default function SessionTable({ orgId, showOrgColumn }: { orgId: string; 
           <option value="Pending">{ts.statusPending}</option>
           <option value="Failed">{ts.statusFailed}</option>
           <option value="Authorized">{ts.statusAuthorized}</option>
+          <option value="Rejected">{ts.statusRejected}</option>
         </select>
         <AdvancedTimeRangeSelector value={timeRange} onChange={handleTimeRangeChange} disabled={loading} />
         <button onClick={handleSearch} className="px-4 py-2 text-sm font-semibold text-white bg-primary-600 hover:bg-primary-500 rounded-lg transition-colors">{t.admin.search}</button>
@@ -223,7 +251,14 @@ export default function SessionTable({ orgId, showOrgColumn }: { orgId: string; 
                       isSelected ? '!bg-primary-100 border-l-primary-500' : 'border-l-transparent hover:bg-gray-50'
                     )}
                   >
-                    <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-sm text-gray-500">{s.portalSessionId}</td>
+                    <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-sm text-gray-500">
+                      <div className="flex items-center gap-1.5">
+                        <button onClick={e => { e.stopPropagation(); setSelected(s) }} className="p-1 rounded-lg text-gray-400 hover:text-primary-600 hover:bg-gray-100 transition-colors flex-shrink-0">
+                          <Eye className="w-4 h-4" />
+                        </button>
+                        <span>{s.portalSessionId}</span>
+                      </div>
+                    </td>
                     {showOrgColumn && <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-sm text-gray-600">{s.orgId ?? '—'}</td>}
                     <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap">
                       <div className="flex flex-col gap-1 items-start">
@@ -239,9 +274,15 @@ export default function SessionTable({ orgId, showOrgColumn }: { orgId: string; 
                     <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap"><StatusBadge status={s.status} createdDate={s.createdDate} statusDesc={s.statusDesc} /></td>
                     <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-sm text-gray-500">{formatDate(s.createdDate)}</td>
                     <td className="px-4 py-3 border-b border-gray-100 text-center" onClick={e => e.stopPropagation()}>
-                      <button onClick={() => setSelected(s)} className="p-1.5 rounded-lg text-gray-400 hover:text-primary-600 hover:bg-gray-100 transition-colors">
-                        <Eye className="w-4 h-4" />
-                      </button>
+                      <RowActionsMenu items={[
+                        {
+                          label: ts.actionReject,
+                          icon: <Ban className="w-4 h-4" />,
+                          danger: true,
+                          hidden: !isAdmin || s.status !== 'Pending',
+                          onClick: () => setRejectTarget(s),
+                        },
+                      ]} />
                     </td>
                   </tr>
                   )
@@ -273,6 +314,21 @@ export default function SessionTable({ orgId, showOrgColumn }: { orgId: string; 
       </div>
 
       <SessionFlyout session={selected} showOrg={showOrgColumn} onClose={() => setSelected(null)} />
+
+      {rejectTarget && (
+        <RejectReasonModal
+          loading={rejectLoading}
+          onConfirm={handleReject}
+          onCancel={() => setRejectTarget(null)}
+          title={ts.rejectModalTitle}
+          desc={ts.rejectModalDesc}
+          reasonLabel={ts.rejectReasonLabel}
+          placeholder={ts.rejectReasonPlaceholder}
+          reasonRequiredMsg={ts.rejectReasonRequired}
+          cancelLabel={t.admin.cancel}
+          confirmLabel={ts.rejectConfirm}
+        />
+      )}
     </div>
   )
 }

@@ -94,6 +94,10 @@ export default function TenantPortalPageDetailPage() {
             <p className="text-xs text-gray-400 mt-1">{page?.redirectUrlMode === 'Parameter' ? tp.redirectUrlHintParameter : tp.redirectUrlHintDirect}</p>
           </FormField>
 
+          <FormField label={tp.fieldExpireMinute}>
+            <input value={page?.expireMinute ?? 60} disabled className={inputCls} />
+          </FormField>
+
           <label className="flex items-center gap-2 text-sm text-gray-700">
             <input type="checkbox" checked={page?.isDefault === true} disabled className="rounded border-gray-300 text-primary-600 w-4 h-4" />
             {tp.fieldIsDefault}

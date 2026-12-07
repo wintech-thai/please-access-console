@@ -20,4 +20,11 @@ export const portalSessionApi = {
 
   getPortalSessionById: (orgId: string, portalSessionId: string) =>
     client.get<{ status?: string; portalSession?: PortalSessionItem }>(`${getBase(orgId)}/GetPortalSessionById/${portalSessionId}`),
+
+  //Admin เท่านั้น - อนุญาตแค่ตอน session ยัง Pending
+  rejectPortalSessionById: (portalSessionId: string, reason: string) =>
+    client.post<{ status?: string; description?: string; portalSession?: PortalSessionItem }>(
+      `${getBase('global')}/RejectPortalSessionById/${portalSessionId}`,
+      { StatusDesc: reason }
+    ),
 }

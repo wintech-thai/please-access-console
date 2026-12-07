@@ -31,7 +31,9 @@ function PortalPageCreateContent() {
   const [redirectUrlValue, setRedirectUrlValue] = useState('')
   const [isDefault, setIsDefault] = useState(false)
   const [isEnabled, setIsEnabled] = useState(true)
+  const [expireMinute, setExpireMinute] = useState('60')
   const [error, setError] = useState('')
+  const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
   const [realms, setRealms] = useState<RealmItem[]>([])
   const [realmsLoaded, setRealmsLoaded] = useState(false)
@@ -62,6 +64,9 @@ function PortalPageCreateContent() {
     const trimmed = code.trim()
     if (!trimmed) { setError(tp.codeRequired); return }
     if (!/^[a-zA-Z0-9-]+$/.test(trimmed)) { setError(tp.codeInvalid); return }
+    const expireVal = parseInt(expireMinute)
+    if (isNaN(expireVal) || expireVal < 5 || expireVal > 1440) { setErrors({ expireMinute: tp.expireMinuteInvalid }); return }
+    setErrors({})
     setSaving(true)
     try {
       const res = await portalPageApi.addPortalPage(id, {
@@ -75,6 +80,7 @@ function PortalPageCreateContent() {
         Language: language,
         RedirectUrlMode: redirectUrlValue ? redirectUrlMode : null,
         RedirectUrlValue: redirectUrlValue || null,
+        ExpireMinute: expireVal,
       })
       const newId = res.data?.portalPage?.portalPageId
       if (isDefault && newId) await portalPageApi.setDefaultPortalPageById(id, newId)
@@ -146,6 +152,18 @@ function PortalPageCreateContent() {
                 />
               </div>
               <p className="text-xs text-gray-400 mt-1">{redirectUrlMode === 'Direct' ? tp.redirectUrlHintDirect : tp.redirectUrlHintParameter}</p>
+            </FormField>
+
+            <FormField label={tp.fieldExpireMinute} required>
+              <input
+                type="number"
+                min={5}
+                max={1440}
+                value={expireMinute}
+                onChange={e => { setExpireMinute(e.target.value); setErrors(p => ({ ...p, expireMinute: '' })) }}
+                className={clsx(inputCls, errors.expireMinute && 'border-red-400 focus:ring-red-400')}
+              />
+              {errors.expireMinute ? <p className="text-red-500 text-xs mt-1">{errors.expireMinute}</p> : <p className="text-xs text-gray-400 mt-1">{tp.fieldExpireMinuteHint}</p>}
             </FormField>
 
             <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">

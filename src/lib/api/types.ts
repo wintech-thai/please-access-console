@@ -252,6 +252,7 @@ export interface PortalPageItem {
   language?: string | null
   redirectUrlMode?: string | null
   redirectUrlValue?: string | null
+  expireMinute?: number | null
   createdDate?: string | null
 }
 
@@ -274,6 +275,7 @@ export interface AddPortalPagePayload {
   Language?: string
   RedirectUrlMode?: string | null
   RedirectUrlValue?: string | null
+  ExpireMinute?: number | null
 }
 
 export interface UpdatePortalPagePayload {
@@ -285,6 +287,7 @@ export interface UpdatePortalPagePayload {
   Language?: string
   RedirectUrlMode?: string | null
   RedirectUrlValue?: string | null
+  ExpireMinute?: number | null
 }
 
 export interface PortalSessionItem {
@@ -300,6 +303,7 @@ export interface PortalSessionItem {
   statusDesc?: string | null
   createdDate?: string | null
   loginDate?: string | null
+  expiredDate?: string | null
 }
 
 export interface GetPortalSessionsPayload {

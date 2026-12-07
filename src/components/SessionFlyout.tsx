@@ -64,6 +64,7 @@ export default function SessionFlyout({ session, showOrg, onClose }: { session: 
     ['StatusDesc', session.statusDesc],
     ['CreatedDate', session.createdDate],
     ['LoginDate', session.loginDate],
+    ['ExpiredDate', session.expiredDate],
     ...Object.entries(params).map(([k, v]) => [`params.${k}`, v] as [string, unknown]),
   ]
 

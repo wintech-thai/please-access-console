@@ -12,6 +12,8 @@ import { useLang } from '@/context/LanguageContext'
 import { useUnsavedChanges } from '@/hooks/useUnsavedChanges'
 import LeaveConfirmModal from '@/components/LeaveConfirmModal'
 import CustomThemeSelect from '@/components/CustomThemeSelect'
+import CodeMirror from '@uiw/react-codemirror'
+import { html } from '@codemirror/lang-html'
 
 function PortalPageCreateContent() {
   const { t } = useLang()
@@ -223,13 +225,16 @@ function PortalPageCreateContent() {
                   {tp.useExampleTemplate}
                 </button>
               </div>
-              <textarea
-                value={redirectHtmlTemplate}
-                onChange={e => setRedirectHtmlTemplate(e.target.value)}
-                placeholder={INTERNAL_PAGE_TEMPLATE_PLACEHOLDER}
-                rows={10}
-                className={clsx(inputCls, 'font-mono text-xs leading-relaxed')}
-              />
+              <div className="border border-gray-200 rounded-lg overflow-hidden text-xs">
+                <CodeMirror
+                  value={redirectHtmlTemplate}
+                  onChange={value => setRedirectHtmlTemplate(value)}
+                  placeholder={INTERNAL_PAGE_TEMPLATE_PLACEHOLDER}
+                  extensions={[html()]}
+                  height="320px"
+                  basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true }}
+                />
+              </div>
               <p className="text-xs text-gray-400 mt-1">{tp.fieldRedirectHtmlTemplateHint}</p>
             </FormField>
 

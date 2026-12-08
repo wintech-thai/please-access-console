@@ -228,7 +228,10 @@ function PortalPagesContent() {
       const domain = tenantDomain()
       const tenantId = tenant.orgId || tenant.orgCustomId
       //link-org/link-login-only เป็นค่าจำลองสำหรับเทส Internal Page HTML Template เท่านั้น ของจริง Mikrotik จะส่งค่าจริงมาเองแทนที่
-      const url = `${window.location.protocol}//${domain}/login-portal/${tenant.orgCustomId}/${tenantId}?key=${encodeURIComponent(rawKey)}&code=${encodeURIComponent(page.code ?? '')}&mac=${encodeURIComponent(generateFakeMac())}&link-org=${encodeURIComponent('https://example.com/orig-test')}&link-login-only=${encodeURIComponent('https://example.com/login-only-test')}`
+      //ทั้งคู่ชี้ไปหน้า mock ของเราเอง (ไม่ใช่ example.com) เพื่อให้เห็นผลลัพธ์สวยๆ ตลอด flow แทนที่จะไปโผล่หน้า static ของเว็บภายนอก
+      const mockLoginOnly = `${window.location.protocol}//${domain}/mock-mikrotik/login-only`
+      const mockDestination = `${window.location.protocol}//${domain}/mock-mikrotik/destination`
+      const url = `${window.location.protocol}//${domain}/login-portal/${tenant.orgCustomId}/${tenantId}?key=${encodeURIComponent(rawKey)}&code=${encodeURIComponent(page.code ?? '')}&mac=${encodeURIComponent(generateFakeMac())}&link-org=${encodeURIComponent(mockDestination)}&link-login-only=${encodeURIComponent(mockLoginOnly)}`
       setUrlModal({ open: true, link: url })
       loadData()
     } catch (err: unknown) {

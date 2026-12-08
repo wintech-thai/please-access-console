@@ -345,9 +345,9 @@ const INTERNAL_PAGE_TEMPLATE_PLACEHOLDER = `<!DOCTYPE html>
 <style>
   body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0f172a, #1e3a8a); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   .card { text-align: center; color: #fff; }
-  .spinner { width: 40px; height: 40px; margin: 0 auto 16px; border: 4px solid rgba(255,255,255,0.2); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  .spinner { width: 40px; height: 40px; margin: 0 auto 16px; border: 4px solid rgba(56,189,248,0.2); border-top-color: #38bdf8; border-radius: 50%; animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  p { font-size: 14px; opacity: 0.85; margin: 0; }
+  p { font-size: 14px; margin: 0; color: #bfdbfe; }
 </style>
 </head>
 <body>

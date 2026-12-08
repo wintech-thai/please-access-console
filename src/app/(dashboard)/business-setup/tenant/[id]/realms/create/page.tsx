@@ -26,6 +26,8 @@ function RealmCreateContent() {
   const [description, setDescription] = useState('')
   const [googleClientId, setGoogleClientId] = useState('')
   const [googleClientSecret, setGoogleClientSecret] = useState('')
+  const [allowAllAuthUsers, setAllowAllAuthUsers] = useState(true)
+  const [usernameClaimName, setUsernameClaimName] = useState('email')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [clientIdError, setClientIdError] = useState('')
@@ -63,7 +65,14 @@ function RealmCreateContent() {
         RealmName: trimmed,
         AuthType: authType,
         Description: description.trim() || undefined,
-        ...(isGoogle ? { GoogleClientId: googleClientId.trim(), GoogleClientSecret: googleClientSecret.trim() } : {}),
+        ...(isGoogle
+          ? {
+              GoogleClientId: googleClientId.trim(),
+              GoogleClientSecret: googleClientSecret.trim(),
+              AllowAllAuthUsers: allowAllAuthUsers,
+              UsernameClaimName: usernameClaimName.trim() || 'email',
+            }
+          : {}),
       })
       const newId = res.data?.realm?.realmId
       toast.success(tr.createSuccess)
@@ -157,6 +166,24 @@ function RealmCreateContent() {
                       {copied ? tr.copiedCallbackUrl : tr.copyCallbackUrl}
                     </button>
                   </div>
+                </FormField>
+              </div>
+              <div className="mt-4">
+                <FormField label={tr.fieldAllowAllUsers} hint={tr.fieldAllowAllUsersHint}>
+                  <label className="flex items-center gap-2 px-4 py-2.5 border border-gray-200 rounded-lg cursor-pointer bg-white">
+                    <input type="checkbox" checked={allowAllAuthUsers} onChange={e => setAllowAllAuthUsers(e.target.checked)} className="rounded border-gray-300 text-primary-600 focus:ring-primary-500 w-4 h-4" />
+                    <span className="text-sm text-gray-700">{tr.fieldAllowAllUsers}</span>
+                  </label>
+                </FormField>
+              </div>
+              <div className="mt-4">
+                <FormField label={tr.fieldUsernameClaim} hint={tr.fieldUsernameClaimHint}>
+                  <input
+                    value={usernameClaimName}
+                    onChange={e => setUsernameClaimName(e.target.value)}
+                    placeholder={tr.fieldUsernameClaimPlaceholder}
+                    className={inputCls}
+                  />
                 </FormField>
               </div>
             </div>

@@ -30,6 +30,10 @@ export default function RealmUpdatePage() {
   const [originalGoogleClientId, setOriginalGoogleClientId] = useState('')
   const [googleClientSecret, setGoogleClientSecret] = useState('')
   const [originalGoogleClientSecret, setOriginalGoogleClientSecret] = useState('')
+  const [allowAllAuthUsers, setAllowAllAuthUsers] = useState(true)
+  const [originalAllowAllAuthUsers, setOriginalAllowAllAuthUsers] = useState(true)
+  const [usernameClaimName, setUsernameClaimName] = useState('email')
+  const [originalUsernameClaimName, setOriginalUsernameClaimName] = useState('email')
   const [clientIdError, setClientIdError] = useState('')
   const [clientSecretError, setClientSecretError] = useState('')
   const [copied, setCopied] = useState(false)
@@ -63,6 +67,10 @@ export default function RealmUpdatePage() {
       setOriginalGoogleClientId(realm?.googleClientId ?? '')
       setGoogleClientSecret(realm?.googleClientSecret ?? '')
       setOriginalGoogleClientSecret(realm?.googleClientSecret ?? '')
+      setAllowAllAuthUsers(realm?.allowAllAuthUsers ?? true)
+      setOriginalAllowAllAuthUsers(realm?.allowAllAuthUsers ?? true)
+      setUsernameClaimName(realm?.usernameClaimName ?? 'email')
+      setOriginalUsernameClaimName(realm?.usernameClaimName ?? 'email')
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : tr.failedToLoadRealm)
     } finally {
@@ -73,8 +81,9 @@ export default function RealmUpdatePage() {
   useEffect(() => { loadData() }, [loadData])
 
   const isDirty = useMemo(
-    () => realmName !== originalName || description !== originalDescription || googleClientId !== originalGoogleClientId || googleClientSecret !== originalGoogleClientSecret,
-    [realmName, originalName, description, originalDescription, googleClientId, originalGoogleClientId, googleClientSecret, originalGoogleClientSecret]
+    () => realmName !== originalName || description !== originalDescription || googleClientId !== originalGoogleClientId || googleClientSecret !== originalGoogleClientSecret
+      || allowAllAuthUsers !== originalAllowAllAuthUsers || usernameClaimName !== originalUsernameClaimName,
+    [realmName, originalName, description, originalDescription, googleClientId, originalGoogleClientId, googleClientSecret, originalGoogleClientSecret, allowAllAuthUsers, originalAllowAllAuthUsers, usernameClaimName, originalUsernameClaimName]
   )
   const { showConfirm, guardNavigation, confirmLeave, cancelLeave } = useUnsavedChanges(isDirty)
 
@@ -97,7 +106,14 @@ export default function RealmUpdatePage() {
       await portalRealmApi.updateRealmById(id, realmId, {
         RealmName: trimmed,
         Description: description.trim() || undefined,
-        ...(isGoogle ? { GoogleClientId: googleClientId.trim(), GoogleClientSecret: googleClientSecret.trim() } : {}),
+        ...(isGoogle
+          ? {
+              GoogleClientId: googleClientId.trim(),
+              GoogleClientSecret: googleClientSecret.trim(),
+              AllowAllAuthUsers: allowAllAuthUsers,
+              UsernameClaimName: usernameClaimName.trim() || 'email',
+            }
+          : {}),
       })
       toast.success(tr.updateSuccess)
       sessionStorage.setItem(`access_realms_highlight_${id}`, realmId)
@@ -212,6 +228,24 @@ export default function RealmUpdatePage() {
                       {copied ? tr.copiedCallbackUrl : tr.copyCallbackUrl}
                     </button>
                   </div>
+                </FormField>
+              </div>
+              <div className="mt-4">
+                <FormField label={tr.fieldAllowAllUsers} hint={tr.fieldAllowAllUsersHint}>
+                  <label className="flex items-center gap-2 px-4 py-2.5 border border-gray-200 rounded-lg cursor-pointer bg-white">
+                    <input type="checkbox" checked={allowAllAuthUsers} onChange={e => setAllowAllAuthUsers(e.target.checked)} className="rounded border-gray-300 text-primary-600 focus:ring-primary-500 w-4 h-4" />
+                    <span className="text-sm text-gray-700">{tr.fieldAllowAllUsers}</span>
+                  </label>
+                </FormField>
+              </div>
+              <div className="mt-4">
+                <FormField label={tr.fieldUsernameClaim} hint={tr.fieldUsernameClaimHint}>
+                  <input
+                    value={usernameClaimName}
+                    onChange={e => setUsernameClaimName(e.target.value)}
+                    placeholder={tr.fieldUsernameClaimPlaceholder}
+                    className={inputCls}
+                  />
                 </FormField>
               </div>
             </div>

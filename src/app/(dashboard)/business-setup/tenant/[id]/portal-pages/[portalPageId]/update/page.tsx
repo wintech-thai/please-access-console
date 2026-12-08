@@ -32,6 +32,8 @@ export default function PortalPageUpdatePage() {
   const [language, setLanguage] = useState('Thai')
   const [redirectUrlMode, setRedirectUrlMode] = useState('Direct')
   const [redirectUrlValue, setRedirectUrlValue] = useState('')
+  const [redirectHtmlTemplate, setRedirectHtmlTemplate] = useState('')
+  const [activeTab, setActiveTab] = useState<'general' | 'redirect'>('general')
   const [isDefault, setIsDefault] = useState(false)
   const [isEnabled, setIsEnabled] = useState(true)
   const [expireMinute, setExpireMinute] = useState('60')
@@ -56,6 +58,7 @@ export default function PortalPageUpdatePage() {
       setLanguage(page?.language ?? 'Thai')
       setRedirectUrlMode(page?.redirectUrlMode ?? 'Direct')
       setRedirectUrlValue(page?.redirectUrlValue ?? '')
+      setRedirectHtmlTemplate(page?.redirectHtmlTemplate ?? '')
       setIsDefault(page?.isDefault ?? false)
       setIsEnabled(page?.isEnabled ?? true)
       setExpireMinute(page?.expireMinute != null ? String(page.expireMinute) : '60')
@@ -99,14 +102,27 @@ export default function PortalPageUpdatePage() {
       language !== (original.language ?? 'Thai') ||
       redirectUrlMode !== (original.redirectUrlMode ?? 'Direct') ||
       redirectUrlValue !== (original.redirectUrlValue ?? '') ||
+      redirectHtmlTemplate !== (original.redirectHtmlTemplate ?? '') ||
       isDefault !== (original.isDefault ?? false) ||
       isEnabled !== (original.isEnabled ?? true) ||
       expireMinute !== String(original.expireMinute ?? 60)
-  }, [original, code, authMethod, themeMode, theme, themeId, realmId, language, redirectUrlMode, redirectUrlValue, isDefault, isEnabled, expireMinute])
+  }, [original, code, authMethod, themeMode, theme, themeId, realmId, language, redirectUrlMode, redirectUrlValue, redirectHtmlTemplate, isDefault, isEnabled, expireMinute])
 
   const { showConfirm, guardNavigation, confirmLeave, cancelLeave } = useUnsavedChanges(isDirty)
 
   const goBack = () => guardNavigation(() => router.push(`/business-setup/tenant/${id}/portal-pages`))
+
+  const handlePreview = () => {
+    const html = (redirectHtmlTemplate || INTERNAL_PAGE_TEMPLATE_PLACEHOLDER)
+      .replace(/\$\(radius\.username\)/g, 'demo_user')
+      .replace(/\$\(radius\.password\)/g, 'demo_password')
+      .replace(/\$\(portal\.link-login-only\)/g, '#')
+      .replace(/\$\(portal\.link-org\)/g, '#')
+      .replace(/<script[\s\S]*?<\/script>/gi, '')
+    const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }))
+    window.open(url, '_blank')
+    setTimeout(() => URL.revokeObjectURL(url), 10000)
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -129,6 +145,7 @@ export default function PortalPageUpdatePage() {
         Language: language,
         RedirectUrlMode: redirectUrlValue ? redirectUrlMode : null,
         RedirectUrlValue: redirectUrlValue || null,
+        RedirectHtmlTemplate: redirectHtmlTemplate || null,
         ExpireMinute: expireVal,
       })
       if (isDefault && !original.isDefault) await portalPageApi.setDefaultPortalPageById(id, portalPageId)
@@ -173,8 +190,13 @@ export default function PortalPageUpdatePage() {
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+        <div className="flex-none flex gap-1 mb-3">
+          <TabButton label={tp.tabGeneral} active={activeTab === 'general'} onClick={() => setActiveTab('general')} />
+          <TabButton label={tp.tabRedirect} active={activeTab === 'redirect'} onClick={() => setActiveTab('redirect')} />
+        </div>
+
         <div className="flex-1 overflow-y-auto flex flex-col gap-4 pb-2 custom-scrollbar">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 px-7 py-6 flex flex-col gap-4">
+          <div className={clsx('bg-white rounded-xl shadow-sm border border-gray-100 px-7 py-6 flex flex-col gap-4', activeTab !== 'general' && 'hidden')}>
             <FormField label={tp.fieldCode} required>
               <input
                 value={code}
@@ -206,22 +228,6 @@ export default function PortalPageUpdatePage() {
                 {realmsLoaded && matchingRealms.length === 0 && <p className="text-xs text-gray-400 mt-1">{tp.noRealmMatchAuthType}</p>}
               </FormField>
             </div>
-
-            <FormField label={tp.fieldRedirectUrl}>
-              <div className="flex flex-col sm:flex-row gap-2">
-                <select value={redirectUrlMode} onChange={e => setRedirectUrlMode(e.target.value)} className={clsx(inputCls, 'sm:w-56 flex-none')}>
-                  <option value="Direct">{tp.redirectModeDirect}</option>
-                  <option value="Parameter">{tp.redirectModeParameter}</option>
-                </select>
-                <input
-                  value={redirectUrlValue}
-                  onChange={e => setRedirectUrlValue(e.target.value)}
-                  placeholder={redirectUrlMode === 'Direct' ? tp.redirectUrlPlaceholderDirect : tp.redirectUrlPlaceholderParameter}
-                  className={clsx(inputCls, 'flex-1')}
-                />
-              </div>
-              <p className="text-xs text-gray-400 mt-1">{redirectUrlMode === 'Direct' ? tp.redirectUrlHintDirect : tp.redirectUrlHintParameter}</p>
-            </FormField>
 
             <FormField label={tp.fieldExpireMinute} required>
               <input
@@ -269,6 +275,55 @@ export default function PortalPageUpdatePage() {
               </div>
             </FormField>
           </div>
+
+          <div className={clsx('bg-white rounded-xl shadow-sm border border-gray-100 px-7 py-6 flex flex-col gap-4', activeTab !== 'redirect' && 'hidden')}>
+            <FormField label={tp.fieldRedirectHtmlTemplate}>
+              <div className="flex justify-end gap-3 mb-1.5">
+                <button
+                  type="button"
+                  onClick={handlePreview}
+                  className="text-xs font-medium text-primary-600 hover:text-primary-700 hover:underline"
+                >
+                  {tp.previewTemplate}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRedirectHtmlTemplate(INTERNAL_PAGE_TEMPLATE_PLACEHOLDER)}
+                  className="text-xs font-medium text-primary-600 hover:text-primary-700 hover:underline"
+                >
+                  {tp.useExampleTemplate}
+                </button>
+              </div>
+              <textarea
+                value={redirectHtmlTemplate}
+                onChange={e => setRedirectHtmlTemplate(e.target.value)}
+                placeholder={INTERNAL_PAGE_TEMPLATE_PLACEHOLDER}
+                rows={10}
+                className={clsx(inputCls, 'font-mono text-xs leading-relaxed')}
+              />
+              <p className="text-xs text-gray-400 mt-1">{tp.fieldRedirectHtmlTemplateHint}</p>
+            </FormField>
+
+            <div className="pt-2 border-t border-gray-100">
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">{tp.redirectLegacyTitle}</p>
+              <p className="text-xs text-gray-400 mb-3">{tp.redirectLegacyHint}</p>
+              <FormField label={tp.fieldRedirectUrl}>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <select value={redirectUrlMode} onChange={e => setRedirectUrlMode(e.target.value)} className={clsx(inputCls, 'sm:w-56 flex-none')}>
+                    <option value="Direct">{tp.redirectModeDirect}</option>
+                    <option value="Parameter">{tp.redirectModeParameter}</option>
+                  </select>
+                  <input
+                    value={redirectUrlValue}
+                    onChange={e => setRedirectUrlValue(e.target.value)}
+                    placeholder={redirectUrlMode === 'Direct' ? tp.redirectUrlPlaceholderDirect : tp.redirectUrlPlaceholderParameter}
+                    className={clsx(inputCls, 'flex-1')}
+                  />
+                </div>
+                <p className="text-xs text-gray-400 mt-1">{redirectUrlMode === 'Direct' ? tp.redirectUrlHintDirect : tp.redirectUrlHintParameter}</p>
+              </FormField>
+            </div>
+          </div>
         </div>
 
         <div className="flex-none -mx-3 sm:-mx-6 px-4 sm:px-8 py-4 flex items-center justify-end gap-3 bg-white border-t border-gray-100 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
@@ -279,6 +334,50 @@ export default function PortalPageUpdatePage() {
         </div>
       </form>
     </div>
+  )
+}
+
+const INTERNAL_PAGE_TEMPLATE_PLACEHOLDER = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Connecting to WiFi...</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0f172a, #1e3a8a); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .card { text-align: center; color: #fff; }
+  .spinner { width: 40px; height: 40px; margin: 0 auto 16px; border: 4px solid rgba(255,255,255,0.2); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  p { font-size: 14px; opacity: 0.85; margin: 0; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="spinner"></div>
+    <p>Connecting to WiFi, please wait...</p>
+  </div>
+
+  <form id="loginForm" action="$(portal.link-login-only)" method="post">
+    <input type="hidden" name="username" value="$(radius.username)">
+    <input type="hidden" name="password" value="$(radius.password)">
+    <input type="hidden" name="dst" value="$(portal.link-org)">
+    <input type="hidden" name="popup" value="true">
+  </form>
+  <script>document.getElementById("loginForm").submit();</script>
+</body>
+</html>`
+
+function TabButton({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={clsx(
+        'px-4 py-2 text-sm font-semibold rounded-lg transition-colors',
+        active ? 'bg-primary-600 text-white' : 'text-gray-500 hover:bg-gray-100'
+      )}
+    >
+      {label}
+    </button>
   )
 }
 

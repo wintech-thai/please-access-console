@@ -227,7 +227,8 @@ function PortalPagesContent() {
       if (!rawKey) throw new Error(tp.failedToGetUrl)
       const domain = tenantDomain()
       const tenantId = tenant.orgId || tenant.orgCustomId
-      const url = `${window.location.protocol}//${domain}/login-portal/${tenant.orgCustomId}/${tenantId}?key=${encodeURIComponent(rawKey)}&code=${encodeURIComponent(page.code ?? '')}&mac=${encodeURIComponent(generateFakeMac())}`
+      //link-org/link-login-only เป็นค่าจำลองสำหรับเทส Internal Page HTML Template เท่านั้น ของจริง Mikrotik จะส่งค่าจริงมาเองแทนที่
+      const url = `${window.location.protocol}//${domain}/login-portal/${tenant.orgCustomId}/${tenantId}?key=${encodeURIComponent(rawKey)}&code=${encodeURIComponent(page.code ?? '')}&mac=${encodeURIComponent(generateFakeMac())}&link-org=${encodeURIComponent('https://example.com/orig-test')}&link-login-only=${encodeURIComponent('https://example.com/login-only-test')}`
       setUrlModal({ open: true, link: url })
       loadData()
     } catch (err: unknown) {

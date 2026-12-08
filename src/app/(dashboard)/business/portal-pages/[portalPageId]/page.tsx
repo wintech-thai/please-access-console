@@ -83,17 +83,6 @@ export default function TenantPortalPageDetailPage() {
             </FormField>
           </div>
 
-          <FormField label={tp.fieldRedirectUrl}>
-            <div className="flex flex-col sm:flex-row gap-2">
-              <select value={page?.redirectUrlMode ?? 'Direct'} disabled className={clsx(inputCls, 'sm:w-56 flex-none')}>
-                <option value="Direct">{tp.redirectModeDirect}</option>
-                <option value="Parameter">{tp.redirectModeParameter}</option>
-              </select>
-              <input value={page?.redirectUrlValue ?? ''} disabled className={clsx(inputCls, 'flex-1')} />
-            </div>
-            <p className="text-xs text-gray-400 mt-1">{page?.redirectUrlMode === 'Parameter' ? tp.redirectUrlHintParameter : tp.redirectUrlHintDirect}</p>
-          </FormField>
-
           <FormField label={tp.fieldExpireMinute}>
             <input value={page?.expireMinute ?? 60} disabled className={inputCls} />
           </FormField>
@@ -119,6 +108,29 @@ export default function TenantPortalPageDetailPage() {
               {page?.themeId ? `${tp.themeModeCustom}: ${page?.themeName ?? ''}` : `${tp.themeModeSystem}: ${page?.theme ?? 'Default'}`}
             </div>
           </FormField>
+        </div>
+
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 px-7 py-6 flex flex-col gap-4">
+          <h2 className="text-sm font-bold text-gray-700">{tp.tabRedirect}</h2>
+          <FormField label={tp.fieldRedirectHtmlTemplate}>
+            <textarea value={page?.redirectHtmlTemplate ?? ''} disabled rows={8} className={clsx(inputCls, 'font-mono text-xs leading-relaxed')} />
+            <p className="text-xs text-gray-400 mt-1">{tp.fieldRedirectHtmlTemplateHint}</p>
+          </FormField>
+
+          <div className="pt-2 border-t border-gray-100">
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">{tp.redirectLegacyTitle}</p>
+            <p className="text-xs text-gray-400 mb-3">{tp.redirectLegacyHint}</p>
+            <FormField label={tp.fieldRedirectUrl}>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <select value={page?.redirectUrlMode ?? 'Direct'} disabled className={clsx(inputCls, 'sm:w-56 flex-none')}>
+                  <option value="Direct">{tp.redirectModeDirect}</option>
+                  <option value="Parameter">{tp.redirectModeParameter}</option>
+                </select>
+                <input value={page?.redirectUrlValue ?? ''} disabled className={clsx(inputCls, 'flex-1')} />
+              </div>
+              <p className="text-xs text-gray-400 mt-1">{page?.redirectUrlMode === 'Parameter' ? tp.redirectUrlHintParameter : tp.redirectUrlHintDirect}</p>
+            </FormField>
+          </div>
         </div>
       </div>
 

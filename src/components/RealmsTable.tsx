@@ -5,15 +5,28 @@ import { useRouter } from 'next/navigation'
 import { portalRealmApi } from '@/lib/api/portal-realm.api'
 import type { RealmItem } from '@/lib/api/types'
 import { toast } from 'sonner'
-import { Search, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Search, ChevronLeft, ChevronRight, ShieldCheck, ShieldBan } from 'lucide-react'
 import clsx from 'clsx'
 import { useLang } from '@/context/LanguageContext'
+import RowActionsMenu from '@/components/RowActionsMenu'
 
 function AuthTypeBadge({ authType }: { authType?: string | null }) {
   const isGoogle = authType?.toLowerCase() === 'google'
   return (
     <span className={clsx('inline-flex items-center px-2 py-0.5 text-xs font-bold rounded-full ring-1', isGoogle ? 'bg-red-50 text-red-700 ring-red-200' : 'bg-sky-50 text-sky-700 ring-sky-200')}>
       {authType ?? '—'}
+    </span>
+  )
+}
+
+//เฉพาะ realm ที่เป็น OAuth (Google ตอนนี้) เท่านั้นที่มีความหมาย - native ต้องอยู่ใน allowlist เสมออยู่แล้ว
+function AllowPolicyBadge({ row, tr }: { row: RealmItem; tr: ReturnType<typeof useLang>['t']['realm'] }) {
+  if ((row.authType ?? '').toLowerCase() !== 'google') return null
+  const allowAll = row.allowAllAuthUsers !== false
+  return (
+    <span className={clsx('inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold rounded-full ring-1', allowAll ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-amber-50 text-amber-700 ring-amber-200')}>
+      {allowAll ? <ShieldCheck className="w-3 h-3" /> : <ShieldBan className="w-3 h-3" />}
+      {allowAll ? tr.allowAllBadge : tr.allowlistOnlyBadge}
     </span>
   )
 }
@@ -100,12 +113,13 @@ export default function RealmsTable({ orgId }: { orgId: string }) {
                 {[
                   { label: tr.colName, width: '' },
                   { label: tr.colAuthType, width: 'w-[13%]' },
-                  { label: tr.colDescription, width: 'w-[20%]' },
-                  { label: tr.colPortalPages, width: 'w-[16%]' },
+                  { label: tr.colDescription, width: 'w-[18%]' },
+                  { label: tr.colPortalPages, width: 'w-[13%]' },
                   { label: tr.colRealmUsers, width: 'w-[13%]' },
-                  { label: tr.colCreated, width: 'w-[14%]' },
+                  { label: tr.colCreated, width: 'w-[13%]' },
+                  { label: tr.colAction, width: 'w-[8%]' },
                 ].map(({ label, width }, i, arr) => (
-                  <th key={label} className={clsx('px-4 py-3 text-xs font-bold text-gray-500 uppercase tracking-wider border-b border-gray-200 whitespace-nowrap', width, (i === 3 || i === 4) ? 'text-center' : 'text-left', i === 0 && 'rounded-tl-xl', i === arr.length - 1 && 'rounded-tr-xl')}>
+                  <th key={label} className={clsx('px-4 py-3 text-xs font-bold text-gray-500 uppercase tracking-wider border-b border-gray-200 whitespace-nowrap', width, i === arr.length - 1 ? 'text-center' : (i === 3 || i === 4) ? 'text-center' : 'text-left', i === 0 && 'rounded-tl-xl', i === arr.length - 1 && 'rounded-tr-xl')}>
                     {label}
                   </th>
                 ))}
@@ -113,10 +127,10 @@ export default function RealmsTable({ orgId }: { orgId: string }) {
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={6} className="px-4 py-16 text-center text-sm text-gray-400">{t.admin.loading}</td></tr>
+                <tr><td colSpan={7} className="px-4 py-16 text-center text-sm text-gray-400">{t.admin.loading}</td></tr>
               ) : paginated.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-20 text-center">
+                  <td colSpan={7} className="py-20 text-center">
                     <p className="text-sm font-semibold text-gray-500">{tr.noRealmsFound}</p>
                   </td>
                 </tr>
@@ -133,7 +147,12 @@ export default function RealmsTable({ orgId }: { orgId: string }) {
                     )}
                   >
                     <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-sm font-semibold text-gray-900 truncate">{row.realmName ?? '—'}</td>
-                    <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap"><AuthTypeBadge authType={row.authType} /></td>
+                    <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap">
+                      <div className="flex flex-col gap-1 items-start">
+                        <AuthTypeBadge authType={row.authType} />
+                        <AllowPolicyBadge row={row} tr={tr} />
+                      </div>
+                    </td>
                     <td className="px-4 py-3 border-b border-gray-100 text-sm text-gray-600 max-w-[220px] truncate" title={row.description ?? ''}>{row.description || '—'}</td>
                     <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-sm text-gray-600 text-center">{row.portalPageCount ?? 0}</td>
                     <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-sm text-center" onClick={e => e.stopPropagation()}>
@@ -144,9 +163,41 @@ export default function RealmsTable({ orgId }: { orgId: string }) {
                         >
                           {row.realmUserCount ?? 0}
                         </span>
-                      ) : <span className="text-gray-400">—</span>}
+                      ) : (
+                        <span className="inline-flex items-center gap-1 font-semibold">
+                          <span onClick={() => router.push(`/business/realms/${row.realmId}/users`)} className="text-primary-600 hover:text-primary-700 hover:underline cursor-pointer" title={tr.allowlistUsers}>
+                            {row.realmUserCount ?? 0}
+                          </span>
+                          <span className="text-gray-300">/</span>
+                          <span onClick={() => router.push(`/business/realms/${row.realmId}/blacklist`)} className="text-red-600 hover:text-red-700 hover:underline cursor-pointer" title={tr.blacklistUsers}>
+                            {row.blacklistUserCount ?? 0}
+                          </span>
+                        </span>
+                      )}
                     </td>
                     <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-sm text-gray-500">{formatDate(row.createdDate)}</td>
+                    <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-center" onClick={e => e.stopPropagation()}>
+                      <RowActionsMenu items={[
+                        {
+                          label: tr.realmUsers,
+                          icon: <ShieldCheck className="w-4 h-4" />,
+                          hidden: !isNative,
+                          onClick: () => router.push(`/business/realms/${row.realmId}/users`),
+                        },
+                        {
+                          label: tr.allowlistUsers,
+                          icon: <ShieldCheck className="w-4 h-4" />,
+                          hidden: isNative,
+                          onClick: () => router.push(`/business/realms/${row.realmId}/users`),
+                        },
+                        {
+                          label: tr.blacklistUsers,
+                          icon: <ShieldBan className="w-4 h-4" />,
+                          hidden: isNative,
+                          onClick: () => router.push(`/business/realms/${row.realmId}/blacklist`),
+                        },
+                      ]} />
+                    </td>
                   </tr>
                 )
               })}

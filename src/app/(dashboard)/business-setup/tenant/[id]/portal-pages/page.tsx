@@ -7,7 +7,7 @@ import { tenantApi } from '@/lib/api/tenant.api'
 import { portalPageApi } from '@/lib/api/portal-page.api'
 import type { TenantItem, PortalPageItem } from '@/lib/api/types'
 import { toast } from 'sonner'
-import { ChevronLeft, ChevronRight, Plus, Copy, Check, Ban, CheckCircle, Link2, Star, X, ExternalLink } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Plus, Copy, Check, Ban, CheckCircle, Link2, Star, X, ExternalLink, ShieldCheck, ShieldBan } from 'lucide-react'
 import clsx from 'clsx'
 import { useLang } from '@/context/LanguageContext'
 import RowActionsMenu from '@/components/RowActionsMenu'
@@ -101,6 +101,18 @@ function PortalUrlModal({ link, loading, onClose }: { link?: string; loading?: b
         </div>
       </div>
     </div>
+  )
+}
+
+//เฉพาะ realm ที่เป็น OAuth (Google ตอนนี้) เท่านั้นที่มีความหมาย - native ต้องอยู่ใน allowlist เสมออยู่แล้ว เหมือนกับ RealmsTable
+function RealmAllowPolicyBadge({ row, tr }: { row: PortalPageItem; tr: ReturnType<typeof useLang>['t']['realm'] }) {
+  if ((row.realmAuthType ?? '').toLowerCase() !== 'google') return null
+  const allowAll = row.realmAllowAllAuthUsers !== false
+  return (
+    <span className={clsx('inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold rounded-full ring-1', allowAll ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-amber-50 text-amber-700 ring-amber-200')}>
+      {allowAll ? <ShieldCheck className="w-3 h-3" /> : <ShieldBan className="w-3 h-3" />}
+      {allowAll ? tr.allowAllBadge : tr.allowlistOnlyBadge}
+    </span>
   )
 }
 
@@ -380,7 +392,12 @@ function PortalPagesContent() {
                           </Link>
                         </td>
                         <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-sm text-gray-600">{row.authMethod ?? '—'}</td>
-                        <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-sm text-gray-600">{row.realmName ?? '—'}</td>
+                        <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-sm text-gray-600">
+                          <div className="flex flex-col items-start gap-1">
+                            <span>{row.realmName ?? '—'}</span>
+                            <RealmAllowPolicyBadge row={row} tr={t.realm} />
+                          </div>
+                        </td>
                         <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-sm text-gray-600">
                           <div className="flex flex-col items-start gap-1">
                             <span>{row.themeId ? (row.themeName ?? '—') : (row.theme ?? '—')}</span>

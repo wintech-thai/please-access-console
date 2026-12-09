@@ -249,6 +249,8 @@ export interface PortalPageItem {
   apiCode?: string | null
   realmId?: string | null
   realmName?: string | null
+  realmAuthType?: string | null
+  realmAllowAllAuthUsers?: boolean | null
   language?: string | null
   redirectUrlMode?: string | null
   redirectUrlValue?: string | null
@@ -425,7 +427,7 @@ export interface AddRealmUserPayload {
   FirstName?: string
   LastName?: string
   Email?: string
-  Password: string
+  Password?: string
 }
 
 export interface UpdateRealmUserPayload {

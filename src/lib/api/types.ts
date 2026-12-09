@@ -249,9 +249,12 @@ export interface PortalPageItem {
   apiCode?: string | null
   realmId?: string | null
   realmName?: string | null
+  realmAuthType?: string | null
+  realmAllowAllAuthUsers?: boolean | null
   language?: string | null
   redirectUrlMode?: string | null
   redirectUrlValue?: string | null
+  redirectHtmlTemplate?: string | null
   expireMinute?: number | null
   createdDate?: string | null
 }
@@ -275,6 +278,7 @@ export interface AddPortalPagePayload {
   Language?: string
   RedirectUrlMode?: string | null
   RedirectUrlValue?: string | null
+  RedirectHtmlTemplate?: string | null
   ExpireMinute?: number | null
 }
 
@@ -287,6 +291,7 @@ export interface UpdatePortalPagePayload {
   Language?: string
   RedirectUrlMode?: string | null
   RedirectUrlValue?: string | null
+  RedirectHtmlTemplate?: string | null
   ExpireMinute?: number | null
 }
 
@@ -301,6 +306,7 @@ export interface PortalSessionItem {
   parametersJson?: string | null
   status?: string | null
   statusDesc?: string | null
+  googleClaimsJson?: string | null
   createdDate?: string | null
   loginDate?: string | null
   expiredDate?: string | null
@@ -333,8 +339,11 @@ export interface RealmItem {
   description?: string | null
   googleClientId?: string | null
   googleClientSecret?: string | null
+  allowAllAuthUsers?: boolean | null
+  usernameClaimName?: string | null
   portalPageCount?: number | null
   realmUserCount?: number | null
+  blacklistUserCount?: number | null
   createdDate?: string | null
 }
 
@@ -351,6 +360,8 @@ export interface AddRealmPayload {
   Description?: string
   GoogleClientId?: string
   GoogleClientSecret?: string
+  AllowAllAuthUsers?: boolean
+  UsernameClaimName?: string
 }
 
 export interface UpdateRealmPayload {
@@ -358,6 +369,38 @@ export interface UpdateRealmPayload {
   Description?: string
   GoogleClientId?: string
   GoogleClientSecret?: string
+  AllowAllAuthUsers?: boolean
+  UsernameClaimName?: string
+}
+
+export interface BlacklistUserItem {
+  blacklistUserId: string
+  orgId?: string | null
+  realmId?: string | null
+  userName?: string | null
+  firstName?: string | null
+  lastName?: string | null
+  email?: string | null
+  createdDate?: string | null
+}
+
+export interface GetBlacklistUsersPayload {
+  Offset?: number
+  Limit?: number
+  FullTextSearch?: string
+}
+
+export interface AddBlacklistUserPayload {
+  UserName: string
+  FirstName?: string
+  LastName?: string
+  Email?: string
+}
+
+export interface UpdateBlacklistUserPayload {
+  FirstName?: string
+  LastName?: string
+  Email?: string
 }
 
 export interface RealmUserItem {
@@ -384,7 +427,7 @@ export interface AddRealmUserPayload {
   FirstName?: string
   LastName?: string
   Email?: string
-  Password: string
+  Password?: string
 }
 
 export interface UpdateRealmUserPayload {

@@ -1,6 +1,6 @@
 import { client } from '@/lib/axios'
 import { isAdmin } from '@/lib/web-role'
-import type { RealmItem, GetRealmsPayload, AddRealmPayload, UpdateRealmPayload, RealmUserItem, GetRealmUsersPayload, AddRealmUserPayload, UpdateRealmUserPayload, ResetRealmUserPasswordPayload } from './types'
+import type { RealmItem, GetRealmsPayload, AddRealmPayload, UpdateRealmPayload, RealmUserItem, GetRealmUsersPayload, AddRealmUserPayload, UpdateRealmUserPayload, ResetRealmUserPasswordPayload, BlacklistUserItem, GetBlacklistUsersPayload, AddBlacklistUserPayload, UpdateBlacklistUserPayload } from './types'
 
 //Admin ไม่มี OrgUser token ของ tenant เลยต้องยิง /admin-api (global) แล้วส่ง orgId จริงทาง path แทน
 //Tenant มี OrgUser token ของตัวเองอยู่แล้ว ยิง /api ตรงๆ โดยไม่ต้องส่ง orgId ซ้ำในแต่ละ action
@@ -58,4 +58,23 @@ export const portalRealmApi = {
 
   deleteRealmUserById: (orgId: string, realmUserId: string) =>
     client.delete(buildPath(orgId, 'DeleteRealmUserById', [realmUserId])),
+
+  // ─── Blacklist Users (ใช้ร่วมกันได้ทั้ง Google และ Native realm) ──────────
+  getBlacklistUsers: (orgId: string, realmId: string, payload: GetBlacklistUsersPayload = {}) =>
+    client.post<BlacklistUserItem[]>(buildPath(orgId, 'GetBlacklistUsers', [realmId]), payload),
+
+  getBlacklistUserCount: (orgId: string, realmId: string, payload: GetBlacklistUsersPayload = {}) =>
+    client.post<number>(buildPath(orgId, 'GetBlacklistUserCount', [realmId]), payload),
+
+  getBlacklistUserById: (orgId: string, blacklistUserId: string) =>
+    client.get<{ status?: string; blacklistUser?: BlacklistUserItem }>(buildPath(orgId, 'GetBlacklistUserById', [blacklistUserId])),
+
+  addBlacklistUser: (orgId: string, realmId: string, payload: AddBlacklistUserPayload) =>
+    client.post<{ status?: string; description?: string; blacklistUser?: BlacklistUserItem }>(buildPath(orgId, 'AddBlacklistUser', [realmId]), payload),
+
+  updateBlacklistUserById: (orgId: string, blacklistUserId: string, payload: UpdateBlacklistUserPayload) =>
+    client.post<{ status?: string; description?: string; blacklistUser?: BlacklistUserItem }>(buildPath(orgId, 'UpdateBlacklistUserById', [blacklistUserId]), payload),
+
+  deleteBlacklistUserById: (orgId: string, blacklistUserId: string) =>
+    client.delete(buildPath(orgId, 'DeleteBlacklistUserById', [blacklistUserId])),
 }

@@ -7,7 +7,7 @@ import { tenantApi } from '@/lib/api/tenant.api'
 import { portalRealmApi } from '@/lib/api/portal-realm.api'
 import type { TenantItem, RealmItem } from '@/lib/api/types'
 import { toast } from 'sonner'
-import { ChevronLeft, ChevronRight, ChevronDown, Plus, Users } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ChevronDown, Plus, Users, ShieldCheck, ShieldBan } from 'lucide-react'
 import clsx from 'clsx'
 import { useLang } from '@/context/LanguageContext'
 import RowActionsMenu from '@/components/RowActionsMenu'
@@ -40,6 +40,18 @@ function AuthTypeBadge({ authType }: { authType?: string | null }) {
   return (
     <span className={clsx('inline-flex items-center px-2 py-0.5 text-xs font-bold rounded-full ring-1', isGoogle ? 'bg-red-50 text-red-700 ring-red-200' : 'bg-sky-50 text-sky-700 ring-sky-200')}>
       {authType ?? '—'}
+    </span>
+  )
+}
+
+//เฉพาะ realm ที่เป็น OAuth (Google ตอนนี้) เท่านั้นที่มีความหมาย - native ต้องอยู่ใน allowlist เสมออยู่แล้ว
+function AllowPolicyBadge({ row, tr }: { row: RealmItem; tr: ReturnType<typeof useLang>['t']['realm'] }) {
+  if ((row.authType ?? '').toLowerCase() !== 'google') return <span className="text-gray-400">—</span>
+  const allowAll = row.allowAllAuthUsers !== false
+  return (
+    <span className={clsx('inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold rounded-full ring-1', allowAll ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-amber-50 text-amber-700 ring-amber-200')}>
+      {allowAll ? <ShieldCheck className="w-3 h-3" /> : <ShieldBan className="w-3 h-3" />}
+      {allowAll ? tr.allowAllBadge : tr.allowlistOnlyBadge}
     </span>
   )
 }
@@ -296,7 +308,12 @@ function RealmsContent() {
                             {row.realmName ?? '—'}
                           </Link>
                         </td>
-                        <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap"><AuthTypeBadge authType={row.authType} /></td>
+                        <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap">
+                          <div className="flex flex-col gap-1 items-start">
+                            <AuthTypeBadge authType={row.authType} />
+                            {!isNative && <AllowPolicyBadge row={row} tr={tr} />}
+                          </div>
+                        </td>
                         <td className="px-4 py-3 border-b border-gray-100 text-sm text-gray-600 max-w-[220px] truncate" title={row.description ?? ''}>{row.description || '—'}</td>
                         <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-sm text-gray-600 text-center">{row.portalPageCount ?? 0}</td>
                         <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-sm text-gray-600 text-center" onClick={e => e.stopPropagation()}>
@@ -307,7 +324,17 @@ function RealmsContent() {
                             >
                               {row.realmUserCount ?? 0}
                             </Link>
-                          ) : '—'}
+                          ) : (
+                            <span className="inline-flex items-center gap-1 font-semibold">
+                              <Link href={`/business-setup/tenant/${id}/realms/${row.realmId}/users`} className="text-primary-600 hover:text-primary-700 hover:underline" title={tr.allowlistUsers}>
+                                {row.realmUserCount ?? 0}
+                              </Link>
+                              <span className="text-gray-300">/</span>
+                              <Link href={`/business-setup/tenant/${id}/realms/${row.realmId}/blacklist`} className="text-red-600 hover:text-red-700 hover:underline" title={tr.blacklistUsers}>
+                                {row.blacklistUserCount ?? 0}
+                              </Link>
+                            </span>
+                          )}
                         </td>
                         <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-sm text-gray-500">{formatDate(row.createdDate)}</td>
                         <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-center" onClick={e => e.stopPropagation()}>
@@ -317,6 +344,18 @@ function RealmsContent() {
                               icon: <Users className="w-4 h-4" />,
                               hidden: !isNative,
                               onClick: () => router.push(`/business-setup/tenant/${id}/realms/${row.realmId}/users`),
+                            },
+                            {
+                              label: tr.allowlistUsers,
+                              icon: <ShieldCheck className="w-4 h-4" />,
+                              hidden: isNative,
+                              onClick: () => router.push(`/business-setup/tenant/${id}/realms/${row.realmId}/users`),
+                            },
+                            {
+                              label: tr.blacklistUsers,
+                              icon: <ShieldBan className="w-4 h-4" />,
+                              hidden: isNative,
+                              onClick: () => router.push(`/business-setup/tenant/${id}/realms/${row.realmId}/blacklist`),
                             },
                           ]} />
                         </td>

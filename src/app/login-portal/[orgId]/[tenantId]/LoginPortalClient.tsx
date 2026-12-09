@@ -207,7 +207,7 @@ export default function LoginPortalClient({ orgId, tenantId, apiKey, data, httpS
           'Content-Type': 'application/json',
           ...(apiKey ? { Authorization: `Basic ${btoa(`portal-page:${apiKey}`)}` } : {}),
         },
-        body: JSON.stringify({ UserName: nativeUsername.trim(), Password: nativePassword }),
+        body: JSON.stringify({ UserName: nativeUsername.trim(), Password: nativePassword, Domain: getApiDomain() }),
       })
       const data = await res.json().catch(() => null)
       if (data?.status === 'OK') {

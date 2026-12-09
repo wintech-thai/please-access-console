@@ -76,7 +76,7 @@ function PasswordField({ label, value, onChange, error }: { label: string; value
   )
 }
 
-function AddUserModal({ onClose, onSubmit, saving }: { onClose: () => void; onSubmit: (data: { UserName: string; FirstName?: string; LastName?: string; Email?: string; Password: string }) => void; saving: boolean }) {
+function AddUserModal({ isGoogle, onClose, onSubmit, saving }: { isGoogle: boolean; onClose: () => void; onSubmit: (data: { UserName: string; FirstName?: string; LastName?: string; Email?: string; Password?: string }) => void; saving: boolean }) {
   const { t } = useLang()
   const ru = t.realmUser
   const [userName, setUserName] = useState('')
@@ -92,11 +92,13 @@ function AddUserModal({ onClose, onSubmit, saving }: { onClose: () => void; onSu
     e.preventDefault()
     const errs: Record<string, string> = {}
     if (!userName.trim()) errs.userName = ru.usernameRequired
-    if (!reqs.length || !reqs.upper || !reqs.lower || !reqs.special) errs.password = ru.errPasswordReq
-    if (password !== confirmPassword) errs.confirmPassword = ru.errConfirmMismatch
+    if (!isGoogle) {
+      if (!reqs.length || !reqs.upper || !reqs.lower || !reqs.special) errs.password = ru.errPasswordReq
+      if (password !== confirmPassword) errs.confirmPassword = ru.errConfirmMismatch
+    }
     setErrors(errs)
     if (Object.keys(errs).length > 0) return
-    onSubmit({ UserName: userName.trim(), FirstName: firstName.trim() || undefined, LastName: lastName.trim() || undefined, Email: email.trim() || undefined, Password: password })
+    onSubmit({ UserName: userName.trim(), FirstName: firstName.trim() || undefined, LastName: lastName.trim() || undefined, Email: email.trim() || undefined, Password: isGoogle ? undefined : password })
   }
 
   return (
@@ -128,17 +130,21 @@ function AddUserModal({ onClose, onSubmit, saving }: { onClose: () => void; onSu
             <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1.5">{ru.fieldEmail}</label>
             <input type="email" value={email} onChange={e => setEmail(e.target.value)} className={inputCls} />
           </div>
-          <PasswordField label={ru.fieldPassword} value={password} onChange={v => { setPassword(v); setErrors(p => ({ ...p, password: '' })) }} error={errors.password} />
-          <PasswordField label={ru.fieldConfirmPassword} value={confirmPassword} onChange={v => { setConfirmPassword(v); setErrors(p => ({ ...p, confirmPassword: '' })) }} error={errors.confirmPassword} />
-          <div className="bg-primary-50 border border-primary-100 rounded-lg p-4">
-            <p className="text-xs font-semibold text-primary-700 mb-2">{ru.reqTitle}</p>
-            <ul className="space-y-1">
-              <ReqBullet isValid={reqs.length} text={ru.req1} />
-              <ReqBullet isValid={reqs.upper} text={ru.req2} />
-              <ReqBullet isValid={reqs.lower} text={ru.req3} />
-              <ReqBullet isValid={reqs.special} text={ru.req4} />
-            </ul>
-          </div>
+          {!isGoogle && (
+            <>
+              <PasswordField label={ru.fieldPassword} value={password} onChange={v => { setPassword(v); setErrors(p => ({ ...p, password: '' })) }} error={errors.password} />
+              <PasswordField label={ru.fieldConfirmPassword} value={confirmPassword} onChange={v => { setConfirmPassword(v); setErrors(p => ({ ...p, confirmPassword: '' })) }} error={errors.confirmPassword} />
+              <div className="bg-primary-50 border border-primary-100 rounded-lg p-4">
+                <p className="text-xs font-semibold text-primary-700 mb-2">{ru.reqTitle}</p>
+                <ul className="space-y-1">
+                  <ReqBullet isValid={reqs.length} text={ru.req1} />
+                  <ReqBullet isValid={reqs.upper} text={ru.req2} />
+                  <ReqBullet isValid={reqs.lower} text={ru.req3} />
+                  <ReqBullet isValid={reqs.special} text={ru.req4} />
+                </ul>
+              </div>
+            </>
+          )}
           <div className="flex justify-end gap-3 mt-2">
             <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">{t.admin.cancel}</button>
             <button type="submit" disabled={saving} className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-primary-600 hover:bg-primary-700 disabled:opacity-60 rounded-lg transition-colors">
@@ -296,7 +302,7 @@ function RealmUsersContent() {
 
   const handleSearch = () => { setAppliedSearch(searchTerm); setPage(1) }
 
-  const handleAddUser = async (data: { UserName: string; FirstName?: string; LastName?: string; Email?: string; Password: string }) => {
+  const handleAddUser = async (data: { UserName: string; FirstName?: string; LastName?: string; Email?: string; Password?: string }) => {
     if (!tenant?.orgCustomId) return
     setAddSaving(true)
     try {
@@ -402,7 +408,7 @@ function RealmUsersContent() {
           confirmLabel={t.admin.yes}
         />
       )}
-      {addModalOpen && <AddUserModal onClose={() => setAddModalOpen(false)} onSubmit={handleAddUser} saving={addSaving} />}
+      {addModalOpen && <AddUserModal isGoogle={(realm?.authType ?? '').toLowerCase() === 'google'} onClose={() => setAddModalOpen(false)} onSubmit={handleAddUser} saving={addSaving} />}
       {resetModal && (
         <ResetPasswordModal
           username={resetModal.userName ?? ''}

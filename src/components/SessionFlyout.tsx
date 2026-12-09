@@ -49,6 +49,7 @@ export default function SessionFlyout({ session, showOrg, onClose }: { session: 
   const [copiedId, setCopiedId] = useState<string | null>(null)
 
   const params = useMemo(() => flattenParameters(session?.parametersJson), [session])
+  const claims = useMemo(() => flattenParameters(session?.googleClaimsJson), [session])
 
   if (!session) return null
 
@@ -66,10 +67,11 @@ export default function SessionFlyout({ session, showOrg, onClose }: { session: 
     ['LoginDate', session.loginDate],
     ['ExpiredDate', session.expiredDate],
     ...Object.entries(params).map(([k, v]) => [`params.${k}`, v] as [string, unknown]),
+    ...Object.entries(claims).map(([k, v]) => [`claim.${k}`, v] as [string, unknown]),
   ]
 
-  const { parametersJson: _parametersJson, ...sessionWithoutRawParams } = session
-  const jsonObject = { ...sessionWithoutRawParams, parameters: params }
+  const { parametersJson: _parametersJson, googleClaimsJson: _googleClaimsJson, ...sessionWithoutRawParams } = session
+  const jsonObject = { ...sessionWithoutRawParams, parameters: params, googleClaims: claims }
 
   const handleCopyJson = () => {
     navigator.clipboard.writeText(JSON.stringify(jsonObject, null, 2))

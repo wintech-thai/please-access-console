@@ -76,6 +76,7 @@ export const translations = {
         clearAllLabel: 'ล้างทั้งหมด',
         noData: 'ไม่มีข้อมูล',
         loading: 'กำลังโหลด...',
+        failedToLoad: 'โหลดข้อมูลภาพรวมไม่สำเร็จ',
       },
       tenant: {
         title: 'ภาพรวม',
@@ -93,6 +94,7 @@ export const translations = {
         filterStatusAll: 'ทุกสถานะ',
         noData: 'ไม่มีข้อมูล',
         loading: 'กำลังโหลด...',
+        failedToLoad: 'โหลดข้อมูลภาพรวมไม่สำเร็จ',
       },
     },
     admin: {
@@ -1451,6 +1453,7 @@ export const translations = {
         clearAllLabel: 'Clear all',
         noData: 'No data',
         loading: 'Loading...',
+        failedToLoad: 'Failed to load overview data',
       },
       tenant: {
         title: 'Overview',
@@ -1468,6 +1471,7 @@ export const translations = {
         filterStatusAll: 'All statuses',
         noData: 'No data',
         loading: 'Loading...',
+        failedToLoad: 'Failed to load overview data',
       },
     },
     admin: {

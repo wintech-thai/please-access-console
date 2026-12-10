@@ -156,24 +156,15 @@ export default function RealmsTable({ orgId }: { orgId: string }) {
                     <td className="px-4 py-3 border-b border-gray-100 text-sm text-gray-600 max-w-[220px] truncate" title={row.description ?? ''}>{row.description || '—'}</td>
                     <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-sm text-gray-600 text-center">{row.portalPageCount ?? 0}</td>
                     <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-sm text-center" onClick={e => e.stopPropagation()}>
-                      {isNative ? (
-                        <span
-                          onClick={() => router.push(`/business/realms/${row.realmId}/users`)}
-                          className="font-semibold text-primary-600 hover:text-primary-700 hover:underline cursor-pointer"
-                        >
+                      <span className="inline-flex items-center gap-1 font-semibold">
+                        <span onClick={() => router.push(`/business/realms/${row.realmId}/users`)} className="text-primary-600 hover:text-primary-700 hover:underline cursor-pointer" title={isNative ? tr.realmUsers : tr.allowlistUsers}>
                           {row.realmUserCount ?? 0}
                         </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 font-semibold">
-                          <span onClick={() => router.push(`/business/realms/${row.realmId}/users`)} className="text-primary-600 hover:text-primary-700 hover:underline cursor-pointer" title={tr.allowlistUsers}>
-                            {row.realmUserCount ?? 0}
-                          </span>
-                          <span className="text-gray-300">/</span>
-                          <span onClick={() => router.push(`/business/realms/${row.realmId}/blacklist`)} className="text-red-600 hover:text-red-700 hover:underline cursor-pointer" title={tr.blacklistUsers}>
-                            {row.blacklistUserCount ?? 0}
-                          </span>
+                        <span className="text-gray-300">/</span>
+                        <span onClick={() => router.push(`/business/realms/${row.realmId}/blacklist`)} className="text-red-600 hover:text-red-700 hover:underline cursor-pointer" title={tr.blacklistUsers}>
+                          {row.blacklistUserCount ?? 0}
                         </span>
-                      )}
+                      </span>
                     </td>
                     <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-sm text-gray-500">{formatDate(row.createdDate)}</td>
                     <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-center" onClick={e => e.stopPropagation()}>
@@ -193,7 +184,6 @@ export default function RealmsTable({ orgId }: { orgId: string }) {
                         {
                           label: tr.blacklistUsers,
                           icon: <ShieldBan className="w-4 h-4" />,
-                          hidden: isNative,
                           onClick: () => router.push(`/business/realms/${row.realmId}/blacklist`),
                         },
                       ]} />

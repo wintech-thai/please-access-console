@@ -4,7 +4,7 @@ import { useState } from 'react'
 import clsx from 'clsx'
 
 export default function RejectReasonModal({
-  onConfirm, onCancel, loading, title, desc, reasonLabel, placeholder, reasonRequiredMsg, cancelLabel, confirmLabel,
+  onConfirm, onCancel, loading, title, desc, reasonLabel, placeholder, reasonRequiredMsg, cancelLabel, confirmLabel, required = true,
 }: {
   onConfirm: (reason: string) => void
   onCancel: () => void
@@ -16,13 +16,14 @@ export default function RejectReasonModal({
   reasonRequiredMsg: string
   cancelLabel: string
   confirmLabel: string
+  required?: boolean
 }) {
   const [reason, setReason] = useState('')
   const [error, setError] = useState('')
 
   const handleSubmit = () => {
     const trimmed = reason.trim()
-    if (!trimmed) { setError(reasonRequiredMsg); return }
+    if (required && !trimmed) { setError(reasonRequiredMsg); return }
     onConfirm(trimmed)
   }
 

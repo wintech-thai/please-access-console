@@ -17,11 +17,11 @@ export const tenantApi = {
   updateTenantById: (orgCustomId: string, payload: UpdateTenantPayload) =>
     client.post<MVOrganization>(`${ORG_BASE}/UpdateOrganizationById/${orgCustomId}`, payload),
 
-  enableTenantById: (orgCustomId: string) =>
-    client.post<MVOrganization>(`${ORG_BASE}/EnableOrganizationById/${orgCustomId}`, {}),
+  enableTenantById: (orgCustomId: string, statusReason?: string) =>
+    client.post<MVOrganization>(`${ORG_BASE}/EnableOrganizationById/${orgCustomId}`, { StatusReason: statusReason }),
 
-  disableTenantById: (orgCustomId: string) =>
-    client.post<MVOrganization>(`${ORG_BASE}/DisableOrganizationById/${orgCustomId}`, {}),
+  disableTenantById: (orgCustomId: string, statusReason?: string) =>
+    client.post<MVOrganization>(`${ORG_BASE}/DisableOrganizationById/${orgCustomId}`, { StatusReason: statusReason }),
 
   addTenant: (payload: AddTenantPayload) =>
     client.post<MVOrganization>(`${ORG_BASE}/AddOrganization`, { ...payload, OrgType: ORG_TYPE }),

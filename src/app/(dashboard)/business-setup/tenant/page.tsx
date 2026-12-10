@@ -9,6 +9,7 @@ import { toast } from 'sonner'
 import { Search, Plus, MoreHorizontal, Ban, CheckCircle, Users, Building2, ChevronLeft, ChevronRight, Link2, Shield } from 'lucide-react'
 import clsx from 'clsx'
 import { useLang } from '@/context/LanguageContext'
+import RejectReasonModal from '@/components/RejectReasonModal'
 
 function StatusBadge({ status }: { status?: string | null }) {
   const lower = status?.toLowerCase()
@@ -22,27 +23,6 @@ function StatusBadge({ status }: { status?: string | null }) {
       <span className={clsx('w-1.5 h-1.5 rounded-full flex-shrink-0', cfg.dot)} />
       {status ?? 'Unknown'}
     </span>
-  )
-}
-
-function ConfirmDialog({ title, desc, confirmLabel, onConfirm, onCancel }: { title: string; desc: string; confirmLabel: string; onConfirm: () => void; onCancel: () => void }) {
-  const { t } = useLang()
-  return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden text-center px-8 py-8" style={{ background: 'linear-gradient(135deg, rgb(var(--color-primary-800)) 0%, rgb(var(--color-primary-900)) 100%)' }}>
-        <div className="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center mx-auto mb-5">
-          <svg className="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
-          </svg>
-        </div>
-        <h3 className="text-lg font-bold text-white mb-2">{title}</h3>
-        <p className="text-sm text-white/60 mb-7">{desc}</p>
-        <div className="flex gap-3">
-          <button onClick={onCancel} className="flex-1 py-2.5 text-sm font-semibold text-white/80 bg-white/10 border border-white/20 rounded-xl hover:bg-white/20 transition-colors uppercase">{t.admin.cancel}</button>
-          <button onClick={onConfirm} className="flex-1 py-2.5 text-sm font-semibold text-white bg-primary-600 rounded-xl hover:bg-primary-700 transition-colors uppercase">{confirmLabel}</button>
-        </div>
-      </div>
-    </div>
   )
 }
 
@@ -68,7 +48,8 @@ function TenantListContent() {
   })
   const [openMenuId, setOpenMenuId] = useState<string | null>(null)
   const [menuPos, setMenuPos] = useState<{ top?: number; bottom?: number; right: number } | null>(null)
-  const [confirmDialog, setConfirmDialog] = useState<{ type: 'enable' | 'disable'; tenant: TenantItem } | null>(null)
+  const [statusModal, setStatusModal] = useState<{ type: 'enable' | 'disable'; tenant: TenantItem } | null>(null)
+  const [statusModalLoading, setStatusModalLoading] = useState(false)
   const menuRefs = useRef<Record<string, HTMLDivElement | null>>({})
 
   useEffect(() => {
@@ -120,13 +101,18 @@ function TenantListContent() {
     fetchTenants(1, statusFilter, searchTerm)
   }
 
-  const handleEnable = async (tenant: TenantItem) => {
-    try { await tenantApi.enableTenantById(tenant.orgCustomId); toast.success(t.tenant.enabledSuccess); fetchTenants(page, statusFilter, appliedSearch) }
-    catch (err: unknown) { toast.error(err instanceof Error ? err.message : t.tenant.failedToEnable) }
-  }
-  const handleDisable = async (tenant: TenantItem) => {
-    try { await tenantApi.disableTenantById(tenant.orgCustomId); toast.success(t.tenant.disabledSuccess); fetchTenants(page, statusFilter, appliedSearch) }
-    catch (err: unknown) { toast.error(err instanceof Error ? err.message : t.tenant.failedToDisable) }
+  const handleStatusChange = async (reason: string) => {
+    if (!statusModal) return
+    const { type, tenant } = statusModal
+    setStatusModalLoading(true)
+    try {
+      if (type === 'enable') { await tenantApi.enableTenantById(tenant.orgCustomId, reason); toast.success(t.tenant.enabledSuccess) }
+      else { await tenantApi.disableTenantById(tenant.orgCustomId, reason); toast.success(t.tenant.disabledSuccess) }
+      setStatusModal(null)
+      fetchTenants(page, statusFilter, appliedSearch)
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : (type === 'enable' ? t.tenant.failedToEnable : t.tenant.failedToDisable))
+    } finally { setStatusModalLoading(false) }
   }
 
   const isActive = (tenant: TenantItem) => tenant.status?.toLowerCase() === 'active'
@@ -139,13 +125,19 @@ function TenantListContent() {
 
   return (
     <div className="flex flex-col overflow-hidden h-[calc(100dvh-5rem)] sm:h-[calc(100dvh-6.5rem)]">
-      {confirmDialog && (
-        <ConfirmDialog
-          title={confirmDialog.type === 'enable' ? t.tenant.enableConfirmTitle : t.tenant.disableConfirmTitle}
-          desc={confirmDialog.type === 'enable' ? t.tenant.enableConfirmDesc : t.tenant.disableConfirmDesc}
+      {statusModal && (
+        <RejectReasonModal
+          loading={statusModalLoading}
+          required={false}
+          onConfirm={handleStatusChange}
+          onCancel={() => setStatusModal(null)}
+          title={statusModal.type === 'enable' ? t.tenant.enableConfirmTitle : t.tenant.disableConfirmTitle}
+          desc={statusModal.type === 'enable' ? t.tenant.enableConfirmDesc : t.tenant.disableConfirmDesc}
+          reasonLabel={t.tenant.statusReasonLabel}
+          placeholder={t.tenant.statusReasonPlaceholder}
+          reasonRequiredMsg={t.tenant.statusReasonRequired}
+          cancelLabel={t.admin.cancel}
           confirmLabel={t.admin.yes}
-          onConfirm={() => { const ten = confirmDialog.tenant; confirmDialog.type === 'enable' ? handleEnable(ten) : handleDisable(ten); setConfirmDialog(null) }}
-          onCancel={() => setConfirmDialog(null)}
         />
       )}
 
@@ -268,11 +260,11 @@ function TenantListContent() {
                           {openMenuId === tenant.orgCustomId && menuPos && (
                             <div className="fixed w-52 bg-white rounded-xl shadow-xl border border-gray-200 py-1 z-[9999]" style={{ top: menuPos.top, bottom: menuPos.bottom, right: menuPos.right }}>
                               {isActive(tenant) ? (
-                                <button onClick={e => { e.stopPropagation(); setOpenMenuId(null); setConfirmDialog({ type: 'disable', tenant }) }} className="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors">
+                                <button onClick={e => { e.stopPropagation(); setOpenMenuId(null); setStatusModal({ type: 'disable', tenant }) }} className="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors">
                                   <Ban className="w-4 h-4 flex-shrink-0" />{t.tenant.disableTenant}
                                 </button>
                               ) : (
-                                <button onClick={e => { e.stopPropagation(); setOpenMenuId(null); setConfirmDialog({ type: 'enable', tenant }) }} className="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm text-emerald-600 hover:bg-emerald-50 transition-colors">
+                                <button onClick={e => { e.stopPropagation(); setOpenMenuId(null); setStatusModal({ type: 'enable', tenant }) }} className="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm text-emerald-600 hover:bg-emerald-50 transition-colors">
                                   <CheckCircle className="w-4 h-4 flex-shrink-0" />{t.tenant.enableTenant}
                                 </button>
                               )}

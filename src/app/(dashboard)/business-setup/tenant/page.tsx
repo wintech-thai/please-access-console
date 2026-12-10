@@ -11,7 +11,7 @@ import clsx from 'clsx'
 import { useLang } from '@/context/LanguageContext'
 import RejectReasonModal from '@/components/RejectReasonModal'
 
-function StatusBadge({ status }: { status?: string | null }) {
+function StatusBadge({ status, statusReason }: { status?: string | null; statusReason?: string | null }) {
   const lower = status?.toLowerCase()
   const cfg = lower === 'active'
     ? { bg: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20', dot: 'bg-emerald-500' }
@@ -19,7 +19,10 @@ function StatusBadge({ status }: { status?: string | null }) {
       ? { bg: 'bg-amber-50 text-amber-700 ring-amber-600/20', dot: 'bg-amber-500' }
       : { bg: 'bg-gray-100 text-gray-600 ring-gray-500/20', dot: 'bg-gray-400' }
   return (
-    <span className={clsx('inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ring-1', cfg.bg)}>
+    <span
+      className={clsx('inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ring-1', cfg.bg, statusReason && 'cursor-help')}
+      title={statusReason || undefined}
+    >
       <span className={clsx('w-1.5 h-1.5 rounded-full flex-shrink-0', cfg.dot)} />
       {status ?? 'Unknown'}
     </span>
@@ -240,7 +243,7 @@ function TenantListContent() {
                           <span className="text-sm text-gray-400">{tenant.realmCount ?? 0}</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap"><StatusBadge status={tenant.status} /></td>
+                      <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap"><StatusBadge status={tenant.status} statusReason={tenant.statusReason} /></td>
                       <td className="px-4 py-3 border-b border-gray-100 text-center" onClick={e => e.stopPropagation()}>
                         <div className="relative flex justify-center" ref={el => { menuRefs.current[tenant.orgCustomId] = el }}>
                           <button

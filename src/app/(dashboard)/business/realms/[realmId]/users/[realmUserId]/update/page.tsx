@@ -26,8 +26,18 @@ function RealmUserUpdateContent({ orgId }: { orgId: string }) {
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
+  const [allowedTimeEnabled, setAllowedTimeEnabled] = useState(false)
+  const [allowedTimeFrom, setAllowedTimeFrom] = useState('')
+  const [allowedTimeTo, setAllowedTimeTo] = useState('')
+  const [blockedTimeEnabled, setBlockedTimeEnabled] = useState(false)
+  const [blockedTimeFrom, setBlockedTimeFrom] = useState('')
+  const [blockedTimeTo, setBlockedTimeTo] = useState('')
   const [saving, setSaving] = useState(false)
   const [auditTrailOpen, setAuditTrailOpen] = useState(false)
+
+  const browserTimeZone = useMemo(() => {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone } catch { return 'UTC' }
+  }, [])
 
   const loadData = useCallback(async () => {
     setLoading(true)
@@ -38,6 +48,12 @@ function RealmUserUpdateContent({ orgId }: { orgId: string }) {
       setFirstName(user?.firstName ?? '')
       setLastName(user?.lastName ?? '')
       setEmail(user?.email ?? '')
+      setAllowedTimeEnabled(user?.allowedTimeEnabled ?? false)
+      setAllowedTimeFrom(user?.allowedTimeFrom ?? '')
+      setAllowedTimeTo(user?.allowedTimeTo ?? '')
+      setBlockedTimeEnabled(user?.blockedTimeEnabled ?? false)
+      setBlockedTimeFrom(user?.blockedTimeFrom ?? '')
+      setBlockedTimeTo(user?.blockedTimeTo ?? '')
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : ru.failedToLoad)
     } finally {
@@ -51,8 +67,14 @@ function RealmUserUpdateContent({ orgId }: { orgId: string }) {
     if (!original) return false
     return firstName !== (original.firstName ?? '') ||
       lastName !== (original.lastName ?? '') ||
-      email !== (original.email ?? '')
-  }, [original, firstName, lastName, email])
+      email !== (original.email ?? '') ||
+      allowedTimeEnabled !== (original.allowedTimeEnabled ?? false) ||
+      allowedTimeFrom !== (original.allowedTimeFrom ?? '') ||
+      allowedTimeTo !== (original.allowedTimeTo ?? '') ||
+      blockedTimeEnabled !== (original.blockedTimeEnabled ?? false) ||
+      blockedTimeFrom !== (original.blockedTimeFrom ?? '') ||
+      blockedTimeTo !== (original.blockedTimeTo ?? '')
+  }, [original, firstName, lastName, email, allowedTimeEnabled, allowedTimeFrom, allowedTimeTo, blockedTimeEnabled, blockedTimeFrom, blockedTimeTo])
 
   const { showConfirm, guardNavigation, confirmLeave, cancelLeave } = useUnsavedChanges(isDirty)
 
@@ -62,12 +84,27 @@ function RealmUserUpdateContent({ orgId }: { orgId: string }) {
     e.preventDefault()
     //ไม่มีอะไรเปลี่ยนจริง ไม่ต้องยิง API หรือขึ้น toast กลับไปหน้า list เฉยๆ
     if (!isDirty || !original) { router.push(`/business/realms/${realmId}/users`); return }
+
+    if (allowedTimeEnabled && allowedTimeFrom && allowedTimeTo && allowedTimeFrom >= allowedTimeTo) {
+      toast.error(ru.timeRangeInvalid); return
+    }
+    if (blockedTimeEnabled && blockedTimeFrom && blockedTimeTo && blockedTimeFrom >= blockedTimeTo) {
+      toast.error(ru.timeRangeInvalid); return
+    }
+
     setSaving(true)
     try {
       await portalRealmApi.updateRealmUserById(orgId, realmUserId, {
         FirstName: firstName.trim() || undefined,
         LastName: lastName.trim() || undefined,
         Email: email.trim() || undefined,
+        AllowedTimeEnabled: allowedTimeEnabled,
+        AllowedTimeFrom: allowedTimeEnabled ? allowedTimeFrom : null,
+        AllowedTimeTo: allowedTimeEnabled ? allowedTimeTo : null,
+        BlockedTimeEnabled: blockedTimeEnabled,
+        BlockedTimeFrom: blockedTimeEnabled ? blockedTimeFrom : null,
+        BlockedTimeTo: blockedTimeEnabled ? blockedTimeTo : null,
+        LoginTimeZone: (allowedTimeEnabled || blockedTimeEnabled) ? browserTimeZone : null,
       })
       toast.success(ru.editSuccess)
       sessionStorage.setItem(`access_tenant_realmusers_highlight_${realmId}`, realmUserId)
@@ -118,9 +155,19 @@ function RealmUserUpdateContent({ orgId }: { orgId: string }) {
       <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
         <div className="flex-1 overflow-y-auto flex flex-col gap-4 pb-2 custom-scrollbar">
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 px-7 py-6 flex flex-col gap-4">
-            <FormField label={ru.fieldUsername}>
-              <div className={clsx(inputCls, 'bg-gray-50 text-gray-500 cursor-not-allowed')}>{original?.userName}</div>
-            </FormField>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <FormField label={ru.fieldUsername}>
+                <div className={clsx(inputCls, 'bg-gray-50 text-gray-500 cursor-not-allowed')}>{original?.userName}</div>
+              </FormField>
+              <FormField label={ru.statusLabel}>
+                <div className={inputCls}>
+                  <span className={clsx('inline-flex items-center gap-1.5 text-sm font-medium', original?.isEnabled ? 'text-emerald-600' : 'text-gray-500')}>
+                    <span className={clsx('w-1.5 h-1.5 rounded-full', original?.isEnabled ? 'bg-emerald-500' : 'bg-gray-400')} />
+                    {original?.isEnabled ? ru.statusActive : ru.statusDisabled}
+                  </span>
+                </div>
+              </FormField>
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField label={ru.fieldFirstName}>
@@ -135,6 +182,32 @@ function RealmUserUpdateContent({ orgId }: { orgId: string }) {
               <input type="email" value={email} onChange={e => setEmail(e.target.value)} className={inputCls} />
             </FormField>
           </div>
+
+          <div className="bg-white rounded-xl shadow-sm border border-gray-100 px-7 py-6 flex flex-col gap-4">
+            <TimeWindowField
+              label={ru.allowedTimeLabel}
+              enabled={allowedTimeEnabled}
+              onEnabledChange={setAllowedTimeEnabled}
+              from={allowedTimeFrom}
+              to={allowedTimeTo}
+              onFromChange={setAllowedTimeFrom}
+              onToChange={setAllowedTimeTo}
+              ru={ru}
+              timeZone={browserTimeZone}
+            />
+            <div className="border-t border-gray-100" />
+            <TimeWindowField
+              label={ru.blockedTimeLabel}
+              enabled={blockedTimeEnabled}
+              onEnabledChange={setBlockedTimeEnabled}
+              from={blockedTimeFrom}
+              to={blockedTimeTo}
+              onFromChange={setBlockedTimeFrom}
+              onToChange={setBlockedTimeTo}
+              ru={ru}
+              timeZone={browserTimeZone}
+            />
+          </div>
         </div>
 
         <div className="flex-none -mx-3 sm:-mx-6 px-4 sm:px-8 py-4 flex items-center justify-end gap-3 bg-white border-t border-gray-100 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
@@ -144,6 +217,44 @@ function RealmUserUpdateContent({ orgId }: { orgId: string }) {
           </button>
         </div>
       </form>
+    </div>
+  )
+}
+
+function TimeWindowField({
+  label, enabled, onEnabledChange, from, to, onFromChange, onToChange, ru, timeZone,
+}: {
+  label: string
+  enabled: boolean
+  onEnabledChange: (v: boolean) => void
+  from: string
+  to: string
+  onFromChange: (v: string) => void
+  onToChange: (v: string) => void
+  ru: { timeFrom: string; timeTo: string; timezoneHint: string }
+  timeZone: string
+}) {
+  return (
+    <div>
+      <label className="flex items-center gap-2 text-xs font-semibold text-gray-700 uppercase tracking-wide mb-2 cursor-pointer select-none">
+        <input type="checkbox" checked={enabled} onChange={e => onEnabledChange(e.target.checked)} className="w-4 h-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500" />
+        {label}
+      </label>
+      {enabled && (
+        <div className="flex flex-col gap-1.5">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <span className="block text-[11px] text-gray-400 mb-1">{ru.timeFrom}</span>
+              <input type="time" value={from} onChange={e => onFromChange(e.target.value)} className={inputCls} />
+            </div>
+            <div>
+              <span className="block text-[11px] text-gray-400 mb-1">{ru.timeTo}</span>
+              <input type="time" value={to} onChange={e => onToChange(e.target.value)} className={inputCls} />
+            </div>
+          </div>
+          <span className="text-[11px] text-gray-400">{ru.timezoneHint.replace('{tz}', timeZone)}</span>
+        </div>
+      )}
     </div>
   )
 }

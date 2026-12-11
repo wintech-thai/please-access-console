@@ -317,24 +317,15 @@ function RealmsContent() {
                         <td className="px-4 py-3 border-b border-gray-100 text-sm text-gray-600 max-w-[220px] truncate" title={row.description ?? ''}>{row.description || '—'}</td>
                         <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-sm text-gray-600 text-center">{row.portalPageCount ?? 0}</td>
                         <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-sm text-gray-600 text-center" onClick={e => e.stopPropagation()}>
-                          {isNative ? (
-                            <Link
-                              href={`/business-setup/tenant/${id}/realms/${row.realmId}/users`}
-                              className="font-semibold text-primary-600 hover:text-primary-700 hover:underline"
-                            >
+                          <span className="inline-flex items-center gap-1 font-semibold">
+                            <Link href={`/business-setup/tenant/${id}/realms/${row.realmId}/users`} className="text-primary-600 hover:text-primary-700 hover:underline" title={isNative ? tr.realmUsers : tr.allowlistUsers}>
                               {row.realmUserCount ?? 0}
                             </Link>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 font-semibold">
-                              <Link href={`/business-setup/tenant/${id}/realms/${row.realmId}/users`} className="text-primary-600 hover:text-primary-700 hover:underline" title={tr.allowlistUsers}>
-                                {row.realmUserCount ?? 0}
-                              </Link>
-                              <span className="text-gray-300">/</span>
-                              <Link href={`/business-setup/tenant/${id}/realms/${row.realmId}/blacklist`} className="text-red-600 hover:text-red-700 hover:underline" title={tr.blacklistUsers}>
-                                {row.blacklistUserCount ?? 0}
-                              </Link>
-                            </span>
-                          )}
+                            <span className="text-gray-300">/</span>
+                            <Link href={`/business-setup/tenant/${id}/realms/${row.realmId}/blacklist`} className="text-red-600 hover:text-red-700 hover:underline" title={tr.blacklistUsers}>
+                              {row.blacklistUserCount ?? 0}
+                            </Link>
+                          </span>
                         </td>
                         <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-sm text-gray-500">{formatDate(row.createdDate)}</td>
                         <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-center" onClick={e => e.stopPropagation()}>
@@ -354,7 +345,6 @@ function RealmsContent() {
                             {
                               label: tr.blacklistUsers,
                               icon: <ShieldBan className="w-4 h-4" />,
-                              hidden: isNative,
                               onClick: () => router.push(`/business-setup/tenant/${id}/realms/${row.realmId}/blacklist`),
                             },
                           ]} />

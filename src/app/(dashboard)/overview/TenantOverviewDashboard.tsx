@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { RefreshCcw, Activity, Globe, ShieldCheck, Users } from 'lucide-react'
 import clsx from 'clsx'
+import { toast } from 'sonner'
 import { useLang } from '@/context/LanguageContext'
 import { useTenant } from '@/context/TenantContext'
 import { portalSessionApi } from '@/lib/api/portal-session.api'
@@ -75,12 +76,12 @@ export default function TenantOverviewDashboard() {
       setRealmKpi({ Native: rNative.data, Google: rGoogle.data })
       const realmList = Array.isArray(realms.data) ? realms.data : []
       setRealmUserChips(realmList.map((r) => ({ label: r.realmName || r.realmId, value: r.realmUserCount ?? 0 })))
-    } catch {
-      // silent fail - cards just show 0, no toast needed here
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : ov.failedToLoad)
     } finally {
       setLoadingKpi(false)
     }
-  }, [orgId])
+  }, [orgId, ov.failedToLoad])
 
   const fetchDailyStats = useCallback(async () => {
     if (!orgId) return
@@ -101,12 +102,13 @@ export default function TenantOverviewDashboard() {
       })
       const days = buildDayRange(dateFrom, dateTo)
       setDailyData(days.map((d) => ({ date: d, counts: byDate.get(d) ?? {} })))
-    } catch {
+    } catch (err: unknown) {
       setDailyData([])
+      toast.error(err instanceof Error ? err.message : ov.failedToLoad)
     } finally {
       setLoadingChart(false)
     }
-  }, [orgId, timeRange, statusFilter])
+  }, [orgId, timeRange, statusFilter, ov.failedToLoad])
 
   useEffect(() => { fetchKpis() }, [fetchKpis])
   useEffect(() => { fetchDailyStats() }, [fetchDailyStats])

@@ -58,6 +58,7 @@ export interface TenantItem {
   email?: string | null
   phone?: string | null
   status?: string | null
+  statusReason?: string | null
   orgCreatedDate?: string | null
   portalPageCount?: number | null
   realmCount?: number | null
@@ -414,6 +415,13 @@ export interface RealmUserItem {
   isEnabled?: boolean | null
   createdDate?: string | null
   lastSeenDate?: string | null
+  allowedTimeEnabled?: boolean | null
+  allowedTimeFrom?: string | null
+  allowedTimeTo?: string | null
+  blockedTimeEnabled?: boolean | null
+  blockedTimeFrom?: string | null
+  blockedTimeTo?: string | null
+  loginTimeZone?: string | null
 }
 
 export interface GetRealmUsersPayload {
@@ -434,6 +442,13 @@ export interface UpdateRealmUserPayload {
   FirstName?: string
   LastName?: string
   Email?: string
+  AllowedTimeEnabled?: boolean
+  AllowedTimeFrom?: string | null
+  AllowedTimeTo?: string | null
+  BlockedTimeEnabled?: boolean
+  BlockedTimeFrom?: string | null
+  BlockedTimeTo?: string | null
+  LoginTimeZone?: string | null
 }
 
 export interface ResetRealmUserPasswordPayload {

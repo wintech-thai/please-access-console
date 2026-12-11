@@ -145,7 +145,7 @@ export default function ApiMonitoringPage() {
         throw new Error(result.message)
       }
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : tAL.failedToLoad)
+      toast.error(err instanceof Error && err.message ? err.message : tAL.failedToLoad)
       setChartData([])
       setApiBuckets([])
       setUserBuckets([])

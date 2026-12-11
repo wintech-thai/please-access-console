@@ -22,6 +22,7 @@ const EVENT_TYPE_COLORS: Record<string, { bg: string; text: string; ring: string
   'restore.success':      { bg: 'bg-teal-50',   text: 'text-teal-700',   ring: 'ring-teal-200' },
   'restore.failed':       { bg: 'bg-rose-50',   text: 'text-rose-700',   ring: 'ring-rose-200' },
   'supportcase.trigger':  { bg: 'bg-indigo-50', text: 'text-indigo-700', ring: 'ring-indigo-200' },
+  'portalsession.rejected': { bg: 'bg-amber-50', text: 'text-amber-700', ring: 'ring-amber-200' },
 }
 const DEFAULT_EVENT_COLOR = { bg: 'bg-blue-50', text: 'text-blue-700', ring: 'ring-blue-200' }
 function getEventTypeColor(type: string) {
@@ -32,6 +33,7 @@ const EVENT_TYPE_LABELS: Record<string, string> = {
   'Restore.Success': 'Restore Success',
   'Restore.Failed': 'Restore Failed',
   'SupportCase.Trigger': 'Support Case Trigger',
+  'PortalSession.Rejected': 'Portal Session Rejected',
 }
 function getEventTypeLabel(type: string) {
   return EVENT_TYPE_LABELS[type] ?? type

@@ -17,6 +17,7 @@ const EVENT_TYPE_META: Record<string, { label: string; checkedCls: string; dotCl
   'Restore.Success':       { label: 'Restore Success',      checkedCls: 'border-teal-400 bg-teal-50 text-teal-700',   dotCls: 'bg-teal-400' },
   'Restore.Failed':        { label: 'Restore Failed',       checkedCls: 'border-rose-400 bg-rose-50 text-rose-700',   dotCls: 'bg-rose-400' },
   'SupportCase.Trigger':   { label: 'Support Case Trigger', checkedCls: 'border-indigo-400 bg-indigo-50 text-indigo-700', dotCls: 'bg-indigo-400' },
+  'PortalSession.Rejected': { label: 'Portal Session Rejected', checkedCls: 'border-amber-400 bg-amber-50 text-amber-700', dotCls: 'bg-amber-400' },
 }
 
 export default function UpdateNotiChannelPage() {

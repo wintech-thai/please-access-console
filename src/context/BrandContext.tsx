@@ -9,12 +9,14 @@ import type { ThemeName } from '@/lib/brand-themes'
 // server-side (see src/app/api/brand-logo/route.ts), not a direct browser-loadable URL.
 const LOGO_URL = '/api/brand-logo'
 
-// logoImageUrl itself is never shown to the browser (resolved server-side instead), but its
-// raw value changes whenever a new logo is uploaded — use it as a cache-buster so the <img>
-// actually re-fetches after a logo change instead of keeping whatever it first rendered
-function resolveLogoUrl(logoImageUrl?: string): string {
-  if (!logoImageUrl) return ''
-  return `${LOGO_URL}?ref=${encodeURIComponent(logoImageUrl)}`
+// The backend always reports the same static LogoImageUrl placeholder (it resolves to
+// whatever the org's current logo document is server-side) and even reuses the same
+// FileDocument id across uploads, so there's no per-upload value to key a cache-buster on.
+// Use a timestamp captured once per successful config load instead, so a fresh page load
+// or a refresh() after Save always forces the <img> to re-fetch instead of keeping
+// whatever it first rendered.
+function resolveLogoUrl(version: number): string {
+  return `${LOGO_URL}?v=${version}`
 }
 
 export interface BrandConfigData {
@@ -83,12 +85,15 @@ export function BrandProvider({ children, initialConfig = null }: { children: Re
   const [mounted, setMounted] = useState(false)
   const [cachedName, setCachedName] = useState(initName)
   const [cachedLogo, setCachedLogo] = useState('')
+  const [logoVersion, setLogoVersion] = useState(0)
 
   useLayoutEffect(() => {
     setMounted(true)
     if (initialConfig !== null) {
       if (initActive && initialConfig.brandConfig) {
-        const l = resolveLogoUrl(rawInitLogoUrl)
+        const v = Date.now()
+        const l = rawInitLogoUrl ? resolveLogoUrl(v) : ''
+        setLogoVersion(v)
         setCachedLogo(l)
         try { localStorage.setItem(CACHE_KEY, JSON.stringify({ n: initName, l })) } catch {}
       } else { try { localStorage.removeItem(CACHE_KEY) } catch {} }
@@ -111,7 +116,9 @@ export function BrandProvider({ children, initialConfig = null }: { children: Re
         applyBrandToDOM(data)
         const active = isConfigActive(data) && !!data.brandConfig
         if (active) {
-          const n = data.brandConfig!.brandName || ''; const l = resolveLogoUrl(data.brandConfig!.logoImageUrl)
+          const v = Date.now()
+          const n = data.brandConfig!.brandName || ''; const l = data.brandConfig!.logoImageUrl ? resolveLogoUrl(v) : ''
+          setLogoVersion(v)
           setCachedName(n); setCachedLogo(l); try { localStorage.setItem(CACHE_KEY, JSON.stringify({ n, l })) } catch {}
         } else { setCachedName(''); setCachedLogo(''); try { localStorage.removeItem(CACHE_KEY) } catch {} }
       }
@@ -122,7 +129,7 @@ export function BrandProvider({ children, initialConfig = null }: { children: Re
   useEffect(() => { if (!initialConfig) load() }, [])
 
   const active = isConfigActive(config)
-  const resolvedLogoUrl = mounted && active ? resolveLogoUrl(config?.brandConfig?.logoImageUrl) : ''
+  const resolvedLogoUrl = mounted && active && config?.brandConfig?.logoImageUrl ? resolveLogoUrl(logoVersion) : ''
   const resolvedBrandName = active && config?.brandConfig?.brandName ? config.brandConfig.brandName : ''
   const logoUrl = (!mounted || loading || config === null) ? cachedLogo : resolvedLogoUrl
   const brandName = (loading || config === null) ? cachedName : resolvedBrandName

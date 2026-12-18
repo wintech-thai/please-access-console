@@ -18,6 +18,7 @@ function fmtDateTime(iso?: string | null): string {
 }
 
 const EVENT_TYPE_COLORS: Record<string, { bg: string; text: string; ring: string }> = {
+  'tenantregistration.event': { bg: 'bg-violet-50', text: 'text-violet-700', ring: 'ring-violet-200' },
   'backup.done':          { bg: 'bg-sky-50',    text: 'text-sky-700',    ring: 'ring-sky-200' },
   'restore.success':      { bg: 'bg-teal-50',   text: 'text-teal-700',   ring: 'ring-teal-200' },
   'restore.failed':       { bg: 'bg-rose-50',   text: 'text-rose-700',   ring: 'ring-rose-200' },
@@ -29,6 +30,7 @@ function getEventTypeColor(type: string) {
   return EVENT_TYPE_COLORS[type.toLowerCase()] ?? DEFAULT_EVENT_COLOR
 }
 const EVENT_TYPE_LABELS: Record<string, string> = {
+  'TenantRegistration.Event': 'Tenant Registration',
   'Backup.Done': 'Backup Done',
   'Restore.Success': 'Restore Success',
   'Restore.Failed': 'Restore Failed',

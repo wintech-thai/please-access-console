@@ -118,19 +118,26 @@ export default function Navbar() {
           <div ref={smRef} className="relative">
             <button
               onClick={() => setSmOpen(v => !v)}
-              className={clsx('flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors', pathname.startsWith('/administrator') ? 'bg-white/20 text-white' : 'text-white hover:bg-white/15')}
+              className={clsx('flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors', (pathname.startsWith('/administrator') || pathname.startsWith('/business-setup/service-request')) ? 'bg-white/20 text-white' : 'text-white hover:bg-white/15')}
             >
               {t.nav.systemManagement}
               <svg className={clsx('w-3.5 h-3.5 opacity-70 transition-transform', smOpen && 'rotate-180')} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
             </button>
             {smOpen && (
-              <div className="absolute left-0 top-full mt-1.5 w-44 bg-white rounded-xl shadow-xl border border-gray-200 py-1 z-50">
+              <div className="absolute left-0 top-full mt-1.5 w-48 bg-white rounded-xl shadow-xl border border-gray-200 py-1 z-50">
                 <Link
                   href="/administrator/users"
                   onClick={() => setSmOpen(false)}
                   className={clsx('flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors', pathname.startsWith('/administrator') ? 'text-primary-700 font-semibold bg-primary-50' : 'text-gray-700 hover:bg-gray-50 hover:text-primary-600')}
                 >
                   {t.nav.administrator}
+                </Link>
+                <Link
+                  href="/business-setup/service-request"
+                  onClick={() => setSmOpen(false)}
+                  className={clsx('flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors', pathname.startsWith('/business-setup/service-request') ? 'text-primary-700 font-semibold bg-primary-50' : 'text-gray-700 hover:bg-gray-50 hover:text-primary-600')}
+                >
+                  {t.nav.tenantRegistration}
                 </Link>
               </div>
             )}
@@ -238,6 +245,9 @@ export default function Navbar() {
             <p className="px-3 py-1 text-xs font-semibold text-white/50 uppercase tracking-widest">{t.nav.systemManagement}</p>
             <Link href="/administrator/users" onClick={() => setMobileMenuOpen(false)} className={clsx('flex items-center gap-2 pl-6 pr-3 py-2.5 rounded-lg text-sm font-medium transition-colors', pathname.startsWith('/administrator') ? 'bg-white/20 text-white' : 'text-white hover:bg-white/15')}>
               {t.nav.administrator}
+            </Link>
+            <Link href="/business-setup/service-request" onClick={() => setMobileMenuOpen(false)} className={clsx('flex items-center gap-2 pl-6 pr-3 py-2.5 rounded-lg text-sm font-medium transition-colors', pathname.startsWith('/business-setup/service-request') ? 'bg-white/20 text-white' : 'text-white hover:bg-white/15')}>
+              {t.nav.tenantRegistration}
             </Link>
           </div>
         </nav>

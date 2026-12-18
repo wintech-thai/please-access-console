@@ -525,3 +525,53 @@ export interface IpPolicyCheckResult {
   whitelistIps?: string | null
   blacklistIps?: string | null
 }
+
+// x012 : Tenant Registration — reuses onix-api's generic ServiceRequest table/flow,
+// just without any bank account / merchant fields (not applicable to PleaseAccess)
+export interface ServiceRequestItem {
+  id?: string | null
+  orgId?: string | null
+  serviceType?: string | null
+  status?: string | null
+  otp?: string | null
+  expiredDate?: string | null
+  lang?: string | null
+  adminDomain?: string | null
+  email?: string | null
+  firstName?: string | null
+  lastName?: string | null
+  phone?: string | null
+  shopCode?: string | null
+  username?: string | null
+  rejectReason?: string | null
+  createdDate?: string | null
+  updatedDate?: string | null
+  approvedDate?: string | null
+}
+
+export interface ServiceRequestResult {
+  status?: string | null
+  description?: string | null
+  serviceRequest?: ServiceRequestItem | null
+  registrationLink?: string | null
+}
+
+export interface ServiceRequestJobParameter {
+  name?: string | null
+  value?: string | null
+}
+
+export interface ServiceRequestJob {
+  id?: string | null
+  orgId?: string | null
+  status?: string | null
+  jobMessage?: string | null
+  name?: string | null
+  tags?: string | null
+  description?: string | null
+  type?: string | null
+  succeedCount?: number | null
+  failedCount?: number | null
+  createdDate?: string | null
+  parameters?: ServiceRequestJobParameter[] | null
+}

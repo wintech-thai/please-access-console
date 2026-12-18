@@ -9,6 +9,14 @@ import type { ThemeName } from '@/lib/brand-themes'
 // server-side (see src/app/api/brand-logo/route.ts), not a direct browser-loadable URL.
 const LOGO_URL = '/api/brand-logo'
 
+// logoImageUrl itself is never shown to the browser (resolved server-side instead), but its
+// raw value changes whenever a new logo is uploaded — use it as a cache-buster so the <img>
+// actually re-fetches after a logo change instead of keeping whatever it first rendered
+function resolveLogoUrl(logoImageUrl?: string): string {
+  if (!logoImageUrl) return ''
+  return `${LOGO_URL}?ref=${encodeURIComponent(logoImageUrl)}`
+}
+
 export interface BrandConfigData {
   brandName?: string
   documentId?: string
@@ -80,7 +88,7 @@ export function BrandProvider({ children, initialConfig = null }: { children: Re
     setMounted(true)
     if (initialConfig !== null) {
       if (initActive && initialConfig.brandConfig) {
-        const l = rawInitLogoUrl ? LOGO_URL : ''
+        const l = resolveLogoUrl(rawInitLogoUrl)
         setCachedLogo(l)
         try { localStorage.setItem(CACHE_KEY, JSON.stringify({ n: initName, l })) } catch {}
       } else { try { localStorage.removeItem(CACHE_KEY) } catch {} }
@@ -103,7 +111,7 @@ export function BrandProvider({ children, initialConfig = null }: { children: Re
         applyBrandToDOM(data)
         const active = isConfigActive(data) && !!data.brandConfig
         if (active) {
-          const n = data.brandConfig!.brandName || ''; const l = data.brandConfig!.logoImageUrl ? LOGO_URL : ''
+          const n = data.brandConfig!.brandName || ''; const l = resolveLogoUrl(data.brandConfig!.logoImageUrl)
           setCachedName(n); setCachedLogo(l); try { localStorage.setItem(CACHE_KEY, JSON.stringify({ n, l })) } catch {}
         } else { setCachedName(''); setCachedLogo(''); try { localStorage.removeItem(CACHE_KEY) } catch {} }
       }
@@ -114,7 +122,7 @@ export function BrandProvider({ children, initialConfig = null }: { children: Re
   useEffect(() => { if (!initialConfig) load() }, [])
 
   const active = isConfigActive(config)
-  const resolvedLogoUrl = mounted && active && config?.brandConfig?.logoImageUrl ? LOGO_URL : ''
+  const resolvedLogoUrl = mounted && active ? resolveLogoUrl(config?.brandConfig?.logoImageUrl) : ''
   const resolvedBrandName = active && config?.brandConfig?.brandName ? config.brandConfig.brandName : ''
   const logoUrl = (!mounted || loading || config === null) ? cachedLogo : resolvedLogoUrl
   const brandName = (loading || config === null) ? cachedName : resolvedBrandName

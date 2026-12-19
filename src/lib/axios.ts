@@ -140,6 +140,15 @@ client.interceptors.response.use(
     const isExpired = status === 401 || error.code === 'ERROR_TOKEN_EXPIRED' || rawStr.includes('expired')
 
     if (!isExpired || !orig || orig._retry) {
+      // Already retried once with a freshly refreshed token and still 401 — the token
+      // itself is fine, so this is VerifyUser rejecting the org/user (e.g. org just got
+      // disabled). Refreshing again would just loop, so force logout instead of leaving
+      // the user stuck on the page with a bare error toast.
+      if (orig?._retry && status === 401) {
+        clearAuthData()
+        if (typeof window !== 'undefined') window.location.href = '/login'
+        return Promise.reject(new Error('Session expired'))
+      }
       const msg = typeof errData === 'object' && errData !== null
         ? ((errData as Record<string, unknown>).description as string | undefined) || ((errData as Record<string, unknown>).message as string | undefined)
         : typeof errData === 'string' ? errData : undefined

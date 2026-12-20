@@ -11,6 +11,7 @@ import { AdvancedTimeRangeSelector, type TimeRangeValue } from '@/components/Adv
 import { MultiSelectDropdown, type MultiSelectOption } from '@/components/MultiSelectDropdown'
 import { tenantApi } from '@/lib/api/tenant.api'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
+import { isAdmin } from '@/lib/web-role'
 
 const GROUP_BY_FIELD: Record<string, string> = {
   api: 'data.api.ApiName.keyword',
@@ -160,8 +161,9 @@ export default function ApiMonitoringPage() {
 
   useEffect(() => { fetchData() }, [fetchData])
 
-  // load tenant list once for the filter dropdown
+  // Org filter is Admin-only; GetTenants 401s for a plain tenant OrgUser.
   useEffect(() => {
+    if (!isAdmin) return
     tenantApi.getTenants({ Limit: 200 }).then(res => {
       const list = res.data || []
       const tenantOptions: MultiSelectOption[] = list.map(tn => ({ value: tn.orgCustomId, label: tn.orgName || tn.orgCustomId }))
@@ -213,16 +215,18 @@ export default function ApiMonitoringPage() {
 
         {/* Filter bar */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 px-4 py-3 flex flex-wrap items-center gap-3">
-          <MultiSelectDropdown
-            options={orgOptions}
-            selected={selectedOrgs}
-            onChange={setSelectedOrgs}
-            label={sm.orgFilterLabel}
-            allLabel={sm.orgFilterAll}
-            searchPlaceholder={sm.orgFilterSearchPlaceholder}
-            clearAllLabel={sm.clearAllLabel}
-            disabled={isLoading}
-          />
+          {isAdmin && (
+            <MultiSelectDropdown
+              options={orgOptions}
+              selected={selectedOrgs}
+              onChange={setSelectedOrgs}
+              label={sm.orgFilterLabel}
+              allLabel={sm.orgFilterAll}
+              searchPlaceholder={sm.orgFilterSearchPlaceholder}
+              clearAllLabel={sm.clearAllLabel}
+              disabled={isLoading}
+            />
+          )}
 
           {activeFilters.length > 0 && (
             <div className="flex items-center gap-2 flex-wrap">

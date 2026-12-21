@@ -11,9 +11,13 @@ function getBase() {
   return `/api/OrganizationUser/org/${getOrgId()}/action`
 }
 
-const REG_BASE = isAdmin
-  ? '/admin-api/RegistrationAdmin/org'
-  : '/api/Registration/org'
+// RegistrationAdminController only accepts the literal "global" org segment, while
+// RegistrationController accepts any real orgId — pick by that, not by hostname/isAdmin,
+// since these confirm links always carry the real orgId regardless of which domain
+// (admin or tenant) the email happened to point at.
+function regBase(orgId: string) {
+  return orgId === 'global' ? '/admin-api/RegistrationAdmin/org' : '/api/Registration/org'
+}
 
 export const userApi = {
   getUsers: (payload: GetUsersPayload = {}) =>
@@ -48,19 +52,19 @@ export const userApi = {
 
   confirmForgotPassword: (orgId: string, token: string, payload: { username: string; email: string; password: string; orgUserId?: string }) =>
     client.post(
-      `${REG_BASE}/${orgId}/action/ConfirmForgotPasswordReset/${token}/${payload.username}`,
+      `${regBase(orgId)}/${orgId}/action/ConfirmForgotPasswordReset/${token}/${payload.username}`,
       { Password: payload.password, UserName: payload.username, Email: payload.email, OrgUserId: payload.orgUserId }
     ),
 
   confirmInvite: (orgId: string, token: string, payload: { username: string; email: string; password: string; firstName: string; lastName: string; orgUserId?: string }) =>
     client.post(
-      `${REG_BASE}/${orgId}/action/ConfirmNewUserInvitation/${token}/${payload.username}`,
+      `${regBase(orgId)}/${orgId}/action/ConfirmNewUserInvitation/${token}/${payload.username}`,
       { Email: payload.email, UserName: payload.username, Password: payload.password, Name: payload.firstName, LastName: payload.lastName, OrgUserId: payload.orgUserId }
     ),
 
   confirmExistingUserInvite: (orgId: string, token: string, payload: { username: string; email: string; orgUserId?: string }) =>
     client.post(
-      `${REG_BASE}/${orgId}/action/ConfirmExistingUserInvitation/${token}/${payload.username}`,
+      `${regBase(orgId)}/${orgId}/action/ConfirmExistingUserInvitation/${token}/${payload.username}`,
       { Email: payload.email, UserName: payload.username, OrgUserId: payload.orgUserId }
     ),
 

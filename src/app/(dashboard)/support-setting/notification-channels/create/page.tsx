@@ -18,6 +18,7 @@ const EVENT_TYPE_META: Record<string, { label: string; checkedCls: string; dotCl
   'Restore.Failed':        { label: 'Restore Failed',       checkedCls: 'border-rose-400 bg-rose-50 text-rose-700',   dotCls: 'bg-rose-400' },
   'SupportCase.Trigger':   { label: 'Support Case Trigger', checkedCls: 'border-indigo-400 bg-indigo-50 text-indigo-700', dotCls: 'bg-indigo-400' },
   'PortalSession.Rejected': { label: 'Portal Session Rejected', checkedCls: 'border-amber-400 bg-amber-50 text-amber-700', dotCls: 'bg-amber-400' },
+  'TenantRegistration.Event': { label: 'Tenant Registration', checkedCls: 'border-violet-400 bg-violet-50 text-violet-700', dotCls: 'bg-violet-400' },
 }
 
 function CreateNotiChannelContent() {
@@ -54,7 +55,8 @@ function CreateNotiChannelContent() {
         const data = res.data as any
         const types: any[] = Array.isArray(data) ? data : (data?.eventTypes ?? data?.types ?? [])
         const flat = types.map((t: any) => (typeof t === 'string' ? t : t?.name ?? t?.type ?? String(t)))
-        setAvailableEventTypes(flat.filter(et => et in EVENT_TYPE_META))
+        const metaOrder = Object.keys(EVENT_TYPE_META)
+        setAvailableEventTypes(flat.filter(et => et in EVENT_TYPE_META).sort((a, b) => metaOrder.indexOf(a) - metaOrder.indexOf(b)))
       } catch {
         // silently ignore
       } finally {

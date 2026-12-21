@@ -23,9 +23,15 @@ export async function generateMetadata(): Promise<Metadata> {
   const s = config?.status?.toLowerCase() ?? ''
   const active = s === 'active' || s.startsWith('enable')
   const title = active && config?.brandConfig?.brandName ? config.brandConfig.brandName : 'PLEASE ACCESS'
+  // app/icon.svg (the static file-convention favicon) never reflects an uploaded brand
+  // logo — override it explicitly when one is configured. generateMetadata runs fresh
+  // per request, so Date.now() here is a safe cache-buster (no stale-React-state concern
+  // like the client-side navbar logo had).
+  const hasLogo = active && !!config?.brandConfig?.logoImageUrl
   return {
     title,
     description: 'Please Access - WiFi Access Management',
+    ...(hasLogo ? { icons: { icon: `/api/brand-logo?v=${Date.now()}` } } : {}),
   }
 }
 

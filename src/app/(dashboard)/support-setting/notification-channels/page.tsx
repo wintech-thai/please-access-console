@@ -9,10 +9,12 @@ import clsx from 'clsx'
 import { useLang } from '@/context/LanguageContext'
 
 const EVENT_TYPE_COLORS: Record<string, { bg: string; text: string; ring: string }> = {
+  'tenantregistration.event': { bg: 'bg-violet-50', text: 'text-violet-700', ring: 'ring-violet-200' },
   'backup.done':          { bg: 'bg-sky-50',   text: 'text-sky-700',   ring: 'ring-sky-200' },
   'restore.success':      { bg: 'bg-teal-50',  text: 'text-teal-700',  ring: 'ring-teal-200' },
   'restore.failed':       { bg: 'bg-rose-50',  text: 'text-rose-700',  ring: 'ring-rose-200' },
   'supportcase.trigger':  { bg: 'bg-indigo-50', text: 'text-indigo-700', ring: 'ring-indigo-200' },
+  'portalsession.rejected': { bg: 'bg-amber-50', text: 'text-amber-700', ring: 'ring-amber-200' },
 }
 const DEFAULT_EVENT_COLOR = { bg: 'bg-blue-50', text: 'text-blue-700', ring: 'ring-blue-200' }
 function getEventTypeColor(type: string) {

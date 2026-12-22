@@ -50,7 +50,7 @@ function StatusBadge({ status, m }: { status?: string | null; m: any }) {
   )
 }
 
-function TenantPurchaseHistoryContent() {
+function TenantPurchaseHistoryContent({ orgId }: { orgId: string }) {
   const { t } = useLang()
   const m = t.purchasingOrder
 
@@ -62,6 +62,12 @@ function TenantPurchaseHistoryContent() {
   const [statusFilter, setStatusFilter] = useState('')
   const [page, setPage] = useState(1)
   const [itemsPerPage, setItemsPerPage] = useState(25)
+  const [selectedId, setSelectedId] = useState<string | null>(() => {
+    if (typeof window !== 'undefined') {
+      return sessionStorage.getItem(`purchaseHistory_highlightedId_${orgId}`) ?? null
+    }
+    return null
+  })
 
   const fetchItems = (p = page, searchVal = search, status = statusFilter) => {
     setLoading(true)
@@ -154,15 +160,33 @@ function TenantPurchaseHistoryContent() {
                 </tr>
               </thead>
               <tbody>
-                {items.map((item, idx) => (
-                  <tr key={item.id} className={clsx(idx % 2 === 0 ? 'bg-white' : 'bg-gray-50/40')}>
+                {items.map((item, idx) => {
+                  const rowId = item.id ?? String(idx)
+                  const isSelected = selectedId === rowId
+                  return (
+                  <tr
+                    key={item.id ?? idx}
+                    onClick={() => {
+                      const next = selectedId === rowId ? null : rowId
+                      setSelectedId(next)
+                      if (next) sessionStorage.setItem(`purchaseHistory_highlightedId_${orgId}`, next)
+                      else sessionStorage.removeItem(`purchaseHistory_highlightedId_${orgId}`)
+                    }}
+                    className={clsx(
+                      'cursor-pointer transition-colors',
+                      isSelected
+                        ? 'bg-primary-100'
+                        : idx % 2 === 0 ? 'bg-white hover:bg-gray-50' : 'bg-gray-50/40 hover:bg-gray-100/50'
+                    )}
+                  >
                     <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-sm font-semibold text-gray-800">{item.documentNo ?? '—'}</td>
                     <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-sm text-gray-500">{fmtDate(item.createdDate)}</td>
                     <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap"><TypeBadge type={item.documentSubType} /></td>
                     <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-sm text-gray-700 tabular-nums">{fmtNum(item.grandTotal ?? item.totalPrice)}</td>
                     <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap"><StatusBadge status={item.status} m={m} /></td>
                   </tr>
-                ))}
+                  )
+                })}
               </tbody>
             </table>
           </div>
@@ -196,5 +220,5 @@ export default function TenantPurchaseHistoryPage() {
   const { selectedOrg } = useTenant()
   const orgId = selectedOrg?.orgCustomId || selectedOrg?.orgId || ''
   if (!orgId) return null
-  return <TenantPurchaseHistoryContent key={orgId} />
+  return <TenantPurchaseHistoryContent key={orgId} orgId={orgId} />
 }

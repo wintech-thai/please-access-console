@@ -9,6 +9,7 @@ import { toast } from 'sonner'
 import { Search, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react'
 import clsx from 'clsx'
 import { AdvancedTimeRangeSelector, type TimeRangeValue } from '@/components/AdvancedTimeRangeSelector'
+import { useOrgChange } from '@/hooks/useOrgChange'
 
 type CaseStatus = 'New' | 'Open' | 'In Progress' | 'Waiting for Customer' | 'Resolved' | 'Closed' | 'Cancelled'
 
@@ -150,6 +151,7 @@ function SupportCaseListContent() {
   }
 
   useEffect(() => { fetchCases() }, [page, itemsPerPage])
+  useOrgChange(() => { setPage(1); fetchCases(1) })
 
   useEffect(() => {
     if (!highlightIdParam) return

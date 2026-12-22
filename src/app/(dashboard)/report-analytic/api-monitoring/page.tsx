@@ -12,6 +12,7 @@ import { MultiSelectDropdown, type MultiSelectOption } from '@/components/MultiS
 import { tenantApi } from '@/lib/api/tenant.api'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import { isAdmin } from '@/lib/web-role'
+import { useOrgChange } from '@/hooks/useOrgChange'
 
 const GROUP_BY_FIELD: Record<string, string> = {
   api: 'data.api.ApiName.keyword',
@@ -160,6 +161,7 @@ export default function ApiMonitoringPage() {
   }, [timeRange, filterApi, filterUser, filterIp, filterStatus, selectedOrgs, groupBy])
 
   useEffect(() => { fetchData() }, [fetchData])
+  useOrgChange(fetchData)
 
   // Org filter is Admin-only; GetTenants 401s for a plain tenant OrgUser.
   useEffect(() => {

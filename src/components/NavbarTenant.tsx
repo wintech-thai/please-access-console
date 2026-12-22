@@ -20,7 +20,6 @@ const BUSINESS_SUB_ITEMS = [
   { key: 'session', href: '/business/session', labelKey: 'session' as const },
   { key: 'realm', href: '/business/realms', labelKey: 'realm' as const },
   { key: 'portalPage', href: '/business/portal-pages', labelKey: 'portalPage' as const },
-  { key: 'pointWallet', href: '/business/point-wallet', labelKey: 'pointWallet' as const },
   { key: 'purchaseHistory', href: '/business/purchase-history', labelKey: 'purchaseHistory' as const },
 ]
 

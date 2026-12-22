@@ -26,6 +26,16 @@ const GENERAL_INFO_ITEMS = [
       </svg>
     ),
   },
+  {
+    href: '/business/point-wallet',
+    labelKey: 'pointWallet' as const,
+    icon: (
+      <svg className="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M6 3h9l5 6-10 12L4 9l2-6z" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4 9h16M11 3L8 9l4 12 4-12-3-6" />
+      </svg>
+    ),
+  },
 ]
 
 export default function BusinessSidebar() {
@@ -33,8 +43,8 @@ export default function BusinessSidebar() {
   const pathname = usePathname()
   const [collapsed, setCollapsed] = useState(false)
 
-  //หน้า Session/Realm/Portal Page ไม่มีเมนูของตัวเองใน sidebar นี้ ซ่อนไปเลยแทนที่จะค้างโชว์ Company Profile ผิด ๆ
-  if (pathname.startsWith('/business/session') || pathname.startsWith('/business/realms') || pathname.startsWith('/business/portal-pages')) return null
+  //หน้า Session/Realm/Portal Page/Purchase History ไม่มีเมนูของตัวเองใน sidebar นี้ ซ่อนไปเลยแทนที่จะค้างโชว์ Company Profile ผิด ๆ
+  if (pathname.startsWith('/business/session') || pathname.startsWith('/business/realms') || pathname.startsWith('/business/portal-pages') || pathname.startsWith('/business/purchase-history')) return null
 
   return (
     <aside

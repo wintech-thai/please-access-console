@@ -3,7 +3,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useTenant } from '@/context/TenantContext'
 import { walletApi } from '@/lib/api/wallet.api'
-import type { WalletItem, PointTxItem } from '@/lib/api/types'
+import { tenantApi } from '@/lib/api/tenant.api'
+import type { WalletItem, PointTxItem, TenantItem } from '@/lib/api/types'
 import { toast } from 'sonner'
 import { ChevronLeft, ChevronRight, RefreshCw, QrCode } from 'lucide-react'
 import clsx from 'clsx'
@@ -50,6 +51,7 @@ function TenantPointWalletContent({ orgId }: { orgId: string }) {
   const wt = t.tenant.wallet
 
   const [wallet, setWallet] = useState<WalletItem | null>(null)
+  const [tenant, setTenant] = useState<TenantItem | null>(null)
   const [txs, setTxs] = useState<PointTxItem[]>([])
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
@@ -57,13 +59,27 @@ function TenantPointWalletContent({ orgId }: { orgId: string }) {
   const [loading, setLoading] = useState(true)
   const [txLoading, setTxLoading] = useState(false)
   const [showTopUpModal, setShowTopUpModal] = useState(false)
+  const [selectedId, setSelectedId] = useState<string | null>(() => {
+    if (typeof window !== 'undefined') {
+      return sessionStorage.getItem(`pointwallet_highlightedId_${orgId}`) ?? null
+    }
+    return null
+  })
 
   const loadWallet = async () => {
     setLoading(true)
     try {
-      const res = await walletApi.getPointWalletByOrgId(orgId)
-      const d = res.data as any
-      setWallet(d?.wallet ?? d?.Wallet ?? d)
+      const [walletRes, tenantRes] = await Promise.allSettled([
+        walletApi.getPointWalletByOrgId(orgId),
+        tenantApi.getTenantById(orgId),
+      ])
+      if (walletRes.status === 'fulfilled') {
+        const d = walletRes.value.data as any
+        setWallet(d?.wallet ?? d?.Wallet ?? d)
+      }
+      if (tenantRes.status === 'fulfilled') {
+        setTenant(tenantRes.value.data)
+      }
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : wt.toastFailedToLoadWallet)
     } finally {
@@ -145,21 +161,59 @@ function TenantPointWalletContent({ orgId }: { orgId: string }) {
         </div>
       </div>
 
-      {/* Wallet info */}
-      <div className="flex-shrink-0 bg-white rounded-xl border border-gray-100 shadow-sm p-5 mb-4">
-        <SectionHeader>{wt.sectionPointWallet}</SectionHeader>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-          <div className="col-span-2">
-            <dt className="text-xs text-gray-400 uppercase font-semibold tracking-wide">{wt.labelWalletId}</dt>
-            <dd className="mt-0.5 text-xs text-gray-600 truncate">{wallet?.id ?? '—'}</dd>
-          </div>
-          <div className="col-span-2">
-            <dt className="text-xs text-gray-400 uppercase font-semibold tracking-wide">{wt.labelCurrentBalance}</dt>
-            <dd className="mt-1 text-xl font-bold text-gray-900 tabular-nums">
-              {formatAmount(wallet?.pointBalanceDecimal ?? wallet?.pointBalance)}
-            </dd>
-          </div>
-        </dl>
+      {/* Info cards */}
+      <div className="flex-shrink-0 grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        {/* Tenant info */}
+        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
+          <SectionHeader>{wt.sectionTenantInfo}</SectionHeader>
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+            <div>
+              <dt className="text-xs text-gray-400 uppercase font-semibold tracking-wide">{wt.labelCode}</dt>
+              <dd className="mt-0.5 font-semibold text-gray-800">{tenant?.orgCustomId ?? orgId ?? '—'}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-gray-400 uppercase font-semibold tracking-wide">{wt.labelName}</dt>
+              <dd className="mt-0.5 text-gray-700">{tenant?.orgName ?? '—'}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-gray-400 uppercase font-semibold tracking-wide">{wt.labelStatus}</dt>
+              <dd className="mt-0.5">
+                {tenant?.status ? (
+                  <span className={clsx(
+                    'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold ring-1',
+                    tenant.status.toLowerCase() === 'active'
+                      ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
+                      : 'bg-gray-100 text-gray-500 ring-gray-200'
+                  )}>
+                    <span className={clsx('w-1.5 h-1.5 rounded-full', tenant.status.toLowerCase() === 'active' ? 'bg-emerald-500' : 'bg-gray-400')} />
+                    {tenant.status}
+                  </span>
+                ) : '—'}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-gray-400 uppercase font-semibold tracking-wide">{wt.labelEmail}</dt>
+              <dd className="mt-0.5 text-gray-700 truncate">{tenant?.email ?? '—'}</dd>
+            </div>
+          </dl>
+        </div>
+
+        {/* Wallet info */}
+        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
+          <SectionHeader>{wt.sectionPointWallet}</SectionHeader>
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+            <div className="col-span-2">
+              <dt className="text-xs text-gray-400 uppercase font-semibold tracking-wide">{wt.labelWalletId}</dt>
+              <dd className="mt-0.5 text-xs text-gray-600 truncate">{wallet?.id ?? '—'}</dd>
+            </div>
+            <div className="col-span-2">
+              <dt className="text-xs text-gray-400 uppercase font-semibold tracking-wide">{wt.labelCurrentBalance}</dt>
+              <dd className="mt-1 text-xl font-bold text-gray-900 tabular-nums">
+                {formatAmount(wallet?.pointBalanceDecimal ?? wallet?.pointBalance)}
+              </dd>
+            </div>
+          </dl>
+        </div>
       </div>
 
       {/* Transaction list */}
@@ -214,8 +268,24 @@ function TenantPointWalletContent({ orgId }: { orgId: string }) {
                   const currBal = tx.currentBalanceDecimal ?? tx.currentBalance ?? 0
                   const isPayIn = tx.txType != null ? tx.txType > 0 : currBal >= prevBal
                   const amount = tx.txAmountDecimal ?? tx.txAmount
+                  const rowId = tx.id ?? String(idx)
+                  const isSelected = selectedId === rowId
                   return (
-                    <tr key={tx.id ?? idx} className={clsx(idx % 2 === 0 ? 'bg-white' : 'bg-gray-50/40')}>
+                    <tr
+                      key={tx.id ?? idx}
+                      onClick={() => {
+                        const next = selectedId === rowId ? null : rowId
+                        setSelectedId(next)
+                        if (next) sessionStorage.setItem(`pointwallet_highlightedId_${orgId}`, next)
+                        else sessionStorage.removeItem(`pointwallet_highlightedId_${orgId}`)
+                      }}
+                      className={clsx(
+                        'cursor-pointer transition-colors',
+                        isSelected
+                          ? 'bg-primary-100'
+                          : idx % 2 === 0 ? 'bg-white hover:bg-gray-50' : 'bg-gray-50/40 hover:bg-gray-100/50'
+                      )}
+                    >
                       <td className="px-6 py-3 border-b border-gray-100 whitespace-nowrap text-sm text-gray-600">
                         {formatDateTime(tx.createdDate)}
                       </td>

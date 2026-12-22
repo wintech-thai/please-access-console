@@ -20,6 +20,8 @@ const BUSINESS_SUB_ITEMS = [
   { key: 'session', href: '/business/session', labelKey: 'session' as const },
   { key: 'realm', href: '/business/realms', labelKey: 'realm' as const },
   { key: 'portalPage', href: '/business/portal-pages', labelKey: 'portalPage' as const },
+  { key: 'pointWallet', href: '/business/point-wallet', labelKey: 'pointWallet' as const },
+  { key: 'purchaseHistory', href: '/business/purchase-history', labelKey: 'purchaseHistory' as const },
 ]
 
 export default function NavbarTenant() {
@@ -171,7 +173,7 @@ export default function NavbarTenant() {
                     >
                       {t.nav[item.labelKey]}
                     </Link>
-                    {i < 2 && <div className="border-t border-gray-100" />}
+                    {i < BUSINESS_SUB_ITEMS.length - 1 && <div className="border-t border-gray-100" />}
                   </div>
                 ))}
               </div>
@@ -301,7 +303,7 @@ export default function NavbarTenant() {
                   >
                     {t.nav[item.labelKey]}
                   </Link>
-                  {i < 2 && <div className="border-t border-white/10" />}
+                  {i < BUSINESS_SUB_ITEMS.length - 1 && <div className="border-t border-white/10" />}
                 </div>
               ))}
             </div>

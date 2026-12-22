@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@codemirror/lang-html": "^6.4.12",
+    "@microsoft/signalr": "^10.0.11",
     "@tanstack/react-virtual": "^3.14.13",
     "@tiptap/extension-image": "^3.35.1",
     "@tiptap/pm": "^3.35.1",
@@ -26,6 +27,7 @@
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "react-is": "^18.3.1",
+    "react-qr-code": "^2.2.0",
     "recharts": "^3.8.1",
     "sonner": "^2.0.7",
     "ws": "^8.21.3"

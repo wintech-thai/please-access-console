@@ -1,11 +1,13 @@
 'use client'
 
-import { useState, useEffect, Suspense } from 'react'
+import { useState, useEffect, useMemo, useRef, Suspense } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { tenantApi } from '@/lib/api/tenant.api'
-import type { TenantItem } from '@/lib/api/types'
+import { paymentGatewayApi } from '@/lib/api/payment-gateway.api'
+import type { TenantItem, PaymentGatewayItem } from '@/lib/api/types'
 import { toast } from 'sonner'
 import { ChevronLeft, X } from 'lucide-react'
+import clsx from 'clsx'
 import { useUnsavedChanges } from '@/hooks/useUnsavedChanges'
 import LeaveConfirmModal from '@/components/LeaveConfirmModal'
 import JsonViewModal from '@/components/JsonViewModal'
@@ -39,6 +41,13 @@ function TenantUpdateContent() {
   const [initPhone, setInitPhone] = useState('')
   const [initTags, setInitTags] = useState<string[]>([])
 
+  const [paymentGateways, setPaymentGateways] = useState<PaymentGatewayItem[]>([])
+  const [paymentGatewayId, setPaymentGatewayId] = useState('')
+  const [initPaymentGatewayId, setInitPaymentGatewayId] = useState('')
+  const [paymentGatewayQuery, setPaymentGatewayQuery] = useState('')
+  const [paymentGatewayDropdownOpen, setPaymentGatewayDropdownOpen] = useState(false)
+  const paymentGatewayDropdownRef = useRef<HTMLDivElement>(null)
+
   useEffect(() => {
     const load = async () => {
       setLoading(true)
@@ -54,6 +63,8 @@ function TenantUpdateContent() {
         setContactEmail(e); setInitEmail(e)
         setContactPhone(p); setInitPhone(p)
         setTags(tg); setInitTags(tg)
+        const pg = m.paymentGatewayId ?? ''
+        setPaymentGatewayId(pg); setInitPaymentGatewayId(pg)
       } catch (err: unknown) {
         toast.error(err instanceof Error ? err.message : t.tenant.failedToLoadTenant)
       } finally {
@@ -62,6 +73,31 @@ function TenantUpdateContent() {
     }
     load()
   }, [id])
+
+  useEffect(() => {
+    paymentGatewayApi.getPaymentGateways({ Limit: 200 })
+      .then(res => {
+        const raw = res.data as any
+        const list: PaymentGatewayItem[] = Array.isArray(raw) ? raw : (raw?.paymentGateways ?? raw?.items ?? [])
+        setPaymentGateways(list)
+      })
+      .catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (paymentGatewayDropdownRef.current && !paymentGatewayDropdownRef.current.contains(e.target as Node)) setPaymentGatewayDropdownOpen(false)
+    }
+    document.addEventListener('mousedown', handleClick)
+    return () => document.removeEventListener('mousedown', handleClick)
+  }, [])
+
+  const selectedPaymentGateway = paymentGateways.find(p => p.id === paymentGatewayId)
+  const filteredPaymentGateways = useMemo(() => {
+    if (!paymentGatewayQuery) return paymentGateways
+    const q = paymentGatewayQuery.toLowerCase()
+    return paymentGateways.filter(p => p.code?.toLowerCase().includes(q) || p.description?.toLowerCase().includes(q))
+  }, [paymentGateways, paymentGatewayQuery])
 
   const handleTagKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if ((e.key === 'Enter' || e.key === ',') && tagInput.trim()) {
@@ -81,7 +117,8 @@ function TenantUpdateContent() {
       name.trim() === initName &&
       contactEmail.trim() === initEmail &&
       contactPhone.trim() === initPhone &&
-      finalTags.join(',') === initTags.join(',')
+      finalTags.join(',') === initTags.join(',') &&
+      paymentGatewayId === initPaymentGatewayId
 
     if (noChanges) {
       router.push('/business-setup/tenant')
@@ -97,6 +134,7 @@ function TenantUpdateContent() {
         Phone: contactPhone.trim() || undefined,
         Tags: finalTags.length ? finalTags.join(',') : '',
         Status: tenant?.status ?? 'Active',
+        PaymentGatewayId: paymentGatewayId || null,
       })
       toast.success(t.tenant.updatedSuccess)
       setIsDirty(false)
@@ -209,6 +247,66 @@ function TenantUpdateContent() {
                 />
               </div>
             </FormField>
+
+            <div className="mt-4">
+              <FormField label={t.tenant.fieldPaymentGateway}>
+                <div ref={paymentGatewayDropdownRef} className="relative">
+                  <div className={clsx(inputCls, 'flex items-center gap-2 cursor-text')} onClick={() => setPaymentGatewayDropdownOpen(true)}>
+                    {paymentGatewayId && selectedPaymentGateway ? (
+                      <>
+                        <span className="flex-1 truncate">
+                          {selectedPaymentGateway.code}
+                          {selectedPaymentGateway.description && <span className="text-gray-400"> — {selectedPaymentGateway.description}</span>}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={e => { e.stopPropagation(); setPaymentGatewayId(''); setPaymentGatewayQuery(''); setIsDirty(true) }}
+                          className="text-gray-400 hover:text-red-500 transition-colors flex-shrink-0"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </>
+                    ) : (
+                      <input
+                        type="text"
+                        value={paymentGatewayQuery}
+                        onChange={e => { setPaymentGatewayQuery(e.target.value); setPaymentGatewayDropdownOpen(true) }}
+                        onFocus={() => setPaymentGatewayDropdownOpen(true)}
+                        placeholder={t.tenant.fieldPaymentGatewayPlaceholder}
+                        className="flex-1 outline-none bg-transparent"
+                      />
+                    )}
+                  </div>
+                  {paymentGatewayDropdownOpen && (
+                    <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-xl shadow-lg max-h-56 overflow-y-auto">
+                      {filteredPaymentGateways.length === 0 ? (
+                        <div className="px-4 py-3 text-sm text-gray-400">{t.tenant.noPaymentGatewayFound}</div>
+                      ) : (
+                        filteredPaymentGateways.map(p => (
+                          <div
+                            key={p.id}
+                            onMouseDown={e => {
+                              e.preventDefault()
+                              setPaymentGatewayId(p.id)
+                              setPaymentGatewayQuery('')
+                              setPaymentGatewayDropdownOpen(false)
+                              setIsDirty(true)
+                            }}
+                            className={clsx(
+                              'flex flex-col gap-0.5 px-4 py-2.5 text-sm cursor-pointer hover:bg-primary-50 transition-colors',
+                              paymentGatewayId === p.id && 'bg-primary-50 text-primary-700 font-medium'
+                            )}
+                          >
+                            <span className="font-semibold truncate">{p.code}</span>
+                            {p.description && <span className="text-xs text-gray-400 truncate">{p.description}</span>}
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  )}
+                </div>
+              </FormField>
+            </div>
           </div>
         </div>
 

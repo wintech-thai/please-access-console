@@ -118,7 +118,7 @@ export default function Navbar() {
           <div ref={smRef} className="relative">
             <button
               onClick={() => setSmOpen(v => !v)}
-              className={clsx('flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors', (pathname.startsWith('/administrator') || pathname.startsWith('/business-setup/service-request')) ? 'bg-white/20 text-white' : 'text-white hover:bg-white/15')}
+              className={clsx('flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors', (pathname.startsWith('/administrator') || pathname.startsWith('/business-setup/service-request') || pathname.startsWith('/business-setup/payment-gateway')) ? 'bg-white/20 text-white' : 'text-white hover:bg-white/15')}
             >
               {t.nav.systemManagement}
               <svg className={clsx('w-3.5 h-3.5 opacity-70 transition-transform', smOpen && 'rotate-180')} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
@@ -138,6 +138,20 @@ export default function Navbar() {
                   className={clsx('flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors', pathname.startsWith('/business-setup/service-request') ? 'text-primary-700 font-semibold bg-primary-50' : 'text-gray-700 hover:bg-gray-50 hover:text-primary-600')}
                 >
                   {t.nav.tenantRegistration}
+                </Link>
+                <Link
+                  href="/business-setup/payment-gateway"
+                  onClick={() => setSmOpen(false)}
+                  className={clsx('flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors', pathname.startsWith('/business-setup/payment-gateway') ? 'text-primary-700 font-semibold bg-primary-50' : 'text-gray-700 hover:bg-gray-50 hover:text-primary-600')}
+                >
+                  {t.nav.paymentGateway}
+                </Link>
+                <Link
+                  href="/business-setup/purchasing-order"
+                  onClick={() => setSmOpen(false)}
+                  className={clsx('flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors', pathname.startsWith('/business-setup/purchasing-order') ? 'text-primary-700 font-semibold bg-primary-50' : 'text-gray-700 hover:bg-gray-50 hover:text-primary-600')}
+                >
+                  {t.purchaseCashAdmin.title}
                 </Link>
               </div>
             )}
@@ -248,6 +262,12 @@ export default function Navbar() {
             </Link>
             <Link href="/business-setup/service-request" onClick={() => setMobileMenuOpen(false)} className={clsx('flex items-center gap-2 pl-6 pr-3 py-2.5 rounded-lg text-sm font-medium transition-colors', pathname.startsWith('/business-setup/service-request') ? 'bg-white/20 text-white' : 'text-white hover:bg-white/15')}>
               {t.nav.tenantRegistration}
+            </Link>
+            <Link href="/business-setup/payment-gateway" onClick={() => setMobileMenuOpen(false)} className={clsx('flex items-center gap-2 pl-6 pr-3 py-2.5 rounded-lg text-sm font-medium transition-colors', pathname.startsWith('/business-setup/payment-gateway') ? 'bg-white/20 text-white' : 'text-white hover:bg-white/15')}>
+              {t.nav.paymentGateway}
+            </Link>
+            <Link href="/business-setup/purchasing-order" onClick={() => setMobileMenuOpen(false)} className={clsx('flex items-center gap-2 pl-6 pr-3 py-2.5 rounded-lg text-sm font-medium transition-colors', pathname.startsWith('/business-setup/purchasing-order') ? 'bg-white/20 text-white' : 'text-white hover:bg-white/15')}>
+              {t.purchaseCashAdmin.title}
             </Link>
           </div>
         </nav>

@@ -10,6 +10,7 @@ import type { ThemeName } from '@/lib/brand-themes'
 import { useBrand } from '@/context/BrandContext'
 import { useLang } from '@/context/LanguageContext'
 import SmtpConfigModal from '@/components/SmtpConfigModal'
+import PaymentConfirmationConfigModal from '@/components/PaymentConfirmationConfigModal'
 
 const THEME_LIST = Object.values(THEMES)
 
@@ -49,6 +50,7 @@ export default function ConfigurationPage() {
   const [cancelConfirm, setCancelConfirm] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [smtpModalOpen, setSmtpModalOpen] = useState(false)
+  const [paymentConfirmationModalOpen, setPaymentConfirmationModalOpen] = useState(false)
 
   const s = config?.status?.toLowerCase() ?? ''
   const isEnabled = s === 'active' || s.startsWith('enable')
@@ -201,6 +203,7 @@ export default function ConfigurationPage() {
       </div>
 
       {smtpModalOpen && <SmtpConfigModal onClose={() => setSmtpModalOpen(false)} />}
+      {paymentConfirmationModalOpen && <PaymentConfirmationConfigModal onClose={() => setPaymentConfirmationModalOpen(false)} />}
 
       {/* Status Card */}
       <div className="flex items-stretch gap-3">
@@ -244,6 +247,16 @@ export default function ConfigurationPage() {
             <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
           </svg>
           {(t as any).smtpConfig.btnOpen}
+        </button>
+
+        <button
+          onClick={() => setPaymentConfirmationModalOpen(true)}
+          className="flex-shrink-0 flex items-center gap-1.5 px-3 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-xs font-semibold rounded-xl shadow-sm transition-colors whitespace-nowrap"
+        >
+          <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          {t.paymentConfirmationConfig.btnOpen}
         </button>
       </div>
 

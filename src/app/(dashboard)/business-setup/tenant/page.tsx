@@ -6,7 +6,7 @@ import { useSearchParams, usePathname, useRouter } from 'next/navigation'
 import { tenantApi } from '@/lib/api/tenant.api'
 import type { TenantItem } from '@/lib/api/types'
 import { toast } from 'sonner'
-import { Search, Plus, MoreHorizontal, Ban, CheckCircle, Users, Building2, ChevronLeft, ChevronRight, Link2, Shield } from 'lucide-react'
+import { Search, Plus, MoreHorizontal, Ban, CheckCircle, Users, Building2, ChevronLeft, ChevronRight, Link2, Shield, Gem } from 'lucide-react'
 import clsx from 'clsx'
 import { useLang } from '@/context/LanguageContext'
 import RejectReasonModal from '@/components/RejectReasonModal'
@@ -124,7 +124,7 @@ function TenantListContent() {
   const startRow = total === 0 ? 0 : (page - 1) * itemsPerPage + 1
   const endRow = Math.min(page * itemsPerPage, total)
 
-  const cols = [t.tenant.colCode, t.tenant.colName, t.tenant.colEmail, t.tenant.colPhone, t.tenant.colTags, t.tenant.colPortalPages, t.tenant.colRealm, t.tenant.colStatus, t.tenant.colAction]
+  const cols = [t.tenant.colCode, t.tenant.colName, t.tenant.colEmail, t.tenant.colPhone, t.tenant.colTags, t.tenant.colPoint, t.tenant.colPortalPages, t.tenant.colRealm, t.tenant.colStatus, t.tenant.colAction]
 
   return (
     <div className="flex flex-col overflow-hidden h-[calc(100dvh-5rem)] sm:h-[calc(100dvh-6.5rem)]">
@@ -181,7 +181,7 @@ function TenantListContent() {
             <thead className="sticky top-0 z-10">
               <tr className="bg-gray-50">
                 {cols.map((col, i) => (
-                  <th key={col} className={clsx('px-4 py-3 text-xs font-bold text-gray-500 uppercase tracking-wider border-b border-gray-200 whitespace-nowrap', col === t.tenant.colPortalPages || col === t.tenant.colRealm || i === cols.length - 1 ? 'text-center' : 'text-left', i === 0 && 'rounded-tl-xl', i === cols.length - 1 && 'rounded-tr-xl')}>{col}</th>
+                  <th key={col} className={clsx('px-4 py-3 text-xs font-bold text-gray-500 uppercase tracking-wider border-b border-gray-200 whitespace-nowrap', col === t.tenant.colPortalPages || col === t.tenant.colRealm || i === cols.length - 1 ? 'text-center' : col === t.tenant.colPoint ? 'text-right' : 'text-left', i === 0 && 'rounded-tl-xl', i === cols.length - 1 && 'rounded-tr-xl')}>{col}</th>
                 ))}
               </tr>
             </thead>
@@ -224,6 +224,19 @@ function TenantListContent() {
                             ? tagList.map(tag => <TagBadge key={tag}>{tag}</TagBadge>)
                             : <span className="text-sm text-gray-400">—</span>}
                         </div>
+                      </td>
+                      <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-right" onClick={e => e.stopPropagation()}>
+                        {tenant.currentPointBalance != null ? (
+                          <Link
+                            href={`/business-setup/tenant/${tenant.orgCustomId}/point-wallet`}
+                            className="inline-flex items-center gap-1 text-sm font-semibold tabular-nums text-violet-600 hover:underline hover:text-violet-700"
+                          >
+                            <Gem className="w-3.5 h-3.5 flex-shrink-0" />
+                            {tenant.currentPointBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          </Link>
+                        ) : (
+                          <span className="text-sm text-gray-400">—</span>
+                        )}
                       </td>
                       <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-center" onClick={e => e.stopPropagation()}>
                         {(tenant.portalPageCount ?? 0) > 0 ? (
@@ -281,6 +294,9 @@ function TenantListContent() {
                               </button>
                               <button onClick={e => { e.stopPropagation(); setOpenMenuId(null); sessionStorage.setItem('access_tenant_highlight', tenant.orgCustomId); router.push(`/business-setup/tenant/${tenant.orgCustomId}/portal-pages`) }} className="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
                                 <Link2 className="w-4 h-4 flex-shrink-0" />{t.portalPage.title}
+                              </button>
+                              <button onClick={e => { e.stopPropagation(); setOpenMenuId(null); sessionStorage.setItem('access_tenant_highlight', tenant.orgCustomId); router.push(`/business-setup/tenant/${tenant.orgCustomId}/point-wallet`) }} className="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
+                                <Gem className="w-4 h-4 flex-shrink-0" />{t.tenant.wallet.pointPageTitle}
                               </button>
                             </div>
                           )}

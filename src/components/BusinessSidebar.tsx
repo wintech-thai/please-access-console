@@ -38,13 +38,26 @@ const GENERAL_INFO_ITEMS = [
   },
 ]
 
+// แยกจาก GENERAL_INFO_ITEMS ด้วย divider เหมือน PaymentSidebar ของ Please Payment
+const STANDALONE_ITEMS = [
+  {
+    href: '/business/purchase-history',
+    labelKey: 'purchaseHistory' as const,
+    icon: (
+      <svg className="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 11H4L5 9z" />
+      </svg>
+    ),
+  },
+]
+
 export default function BusinessSidebar() {
   const { t } = useLang()
   const pathname = usePathname()
   const [collapsed, setCollapsed] = useState(false)
 
-  //หน้า Session/Realm/Portal Page/Purchase History ไม่มีเมนูของตัวเองใน sidebar นี้ ซ่อนไปเลยแทนที่จะค้างโชว์ Company Profile ผิด ๆ
-  if (pathname.startsWith('/business/session') || pathname.startsWith('/business/realms') || pathname.startsWith('/business/portal-pages') || pathname.startsWith('/business/purchase-history')) return null
+  //หน้า Session/Realm/Portal Page ไม่มีเมนูของตัวเองใน sidebar นี้ ซ่อนไปเลยแทนที่จะค้างโชว์ Company Profile ผิด ๆ
+  if (pathname.startsWith('/business/session') || pathname.startsWith('/business/realms') || pathname.startsWith('/business/portal-pages')) return null
 
   return (
     <aside
@@ -77,6 +90,29 @@ export default function BusinessSidebar() {
 
       <nav className="flex flex-col gap-1 px-2">
         {GENERAL_INFO_ITEMS.map((item) => {
+          const isActive = pathname.startsWith(item.href)
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              title={collapsed ? t.nav[item.labelKey] : undefined}
+              className={clsx(
+                'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
+                collapsed && 'justify-center px-2',
+                isActive
+                  ? 'bg-white/20 text-white'
+                  : 'text-white/75 hover:bg-white/15 hover:text-white'
+              )}
+            >
+              {item.icon}
+              {!collapsed && <span className="truncate">{t.nav[item.labelKey]}</span>}
+            </Link>
+          )
+        })}
+
+        <div className="my-2 border-t border-white/10" />
+
+        {STANDALONE_ITEMS.map((item) => {
           const isActive = pathname.startsWith(item.href)
           return (
             <Link

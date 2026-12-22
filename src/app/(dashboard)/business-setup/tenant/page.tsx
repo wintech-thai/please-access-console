@@ -19,13 +19,20 @@ function StatusBadge({ status, statusReason }: { status?: string | null; statusR
       ? { bg: 'bg-amber-50 text-amber-700 ring-amber-600/20', dot: 'bg-amber-500' }
       : { bg: 'bg-gray-100 text-gray-600 ring-gray-500/20', dot: 'bg-gray-400' }
   return (
-    <span
-      className={clsx('inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ring-1', cfg.bg, statusReason && 'cursor-help')}
-      title={statusReason || undefined}
-    >
-      <span className={clsx('w-1.5 h-1.5 rounded-full flex-shrink-0', cfg.dot)} />
-      {status ?? 'Unknown'}
-    </span>
+    <div className="flex flex-col gap-1 items-start">
+      <span
+        className={clsx('inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ring-1', cfg.bg, statusReason && 'cursor-help')}
+        title={statusReason || undefined}
+      >
+        <span className={clsx('w-1.5 h-1.5 rounded-full flex-shrink-0', cfg.dot)} />
+        {status ?? 'Unknown'}
+      </span>
+      {statusReason && (
+        <span className="text-xs text-gray-500 max-w-[200px] truncate" title={statusReason}>
+          {statusReason}
+        </span>
+      )}
+    </div>
   )
 }
 

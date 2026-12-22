@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useTenant } from '@/context/TenantContext'
 import { walletApi } from '@/lib/api/wallet.api'
-import { tenantApi } from '@/lib/api/tenant.api'
+import { organizationApi } from '@/lib/api/organization.api'
 import type { WalletItem, PointTxItem, TenantItem } from '@/lib/api/types'
 import { toast } from 'sonner'
 import { ChevronLeft, ChevronRight, RefreshCw, QrCode } from 'lucide-react'
@@ -71,7 +71,7 @@ function TenantPointWalletContent({ orgId }: { orgId: string }) {
     try {
       const [walletRes, tenantRes] = await Promise.allSettled([
         walletApi.getPointWalletByOrgId(orgId),
-        tenantApi.getTenantById(orgId),
+        organizationApi.getOrganization(),
       ])
       if (walletRes.status === 'fulfilled') {
         const d = walletRes.value.data as any
@@ -124,18 +124,18 @@ function TenantPointWalletContent({ orgId }: { orgId: string }) {
   const startRow = total === 0 ? 0 : (page - 1) * itemsPerPage + 1
   const endRow = Math.min(page * itemsPerPage, total)
 
-  if (loading) {
-    return (
+  // loading/content swap stays inside the fragment (not an early return) so the modal below
+  // keeps its position in the tree and isn't remounted by the silent refresh after Top Up succeeds
+  return (
+    <>
+    {loading ? (
       <div className="flex items-center justify-center h-64">
         <svg className="w-8 h-8 animate-spin text-primary-500" fill="none" viewBox="0 0 24 24">
           <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
         </svg>
       </div>
-    )
-  }
-
-  return (
+    ) : (
     <div className="flex flex-col overflow-hidden h-[calc(100dvh-5rem)] sm:h-[calc(100dvh-6.5rem)]">
       {/* Header */}
       <div className="flex-shrink-0 flex items-start justify-between pb-4">
@@ -358,13 +358,16 @@ function TenantPointWalletContent({ orgId }: { orgId: string }) {
         </div>
       </div>
 
-      {showTopUpModal && (
-        <PointTopUpModal
-          onClose={() => setShowTopUpModal(false)}
-          onSuccess={() => loadWallet()}
-        />
-      )}
     </div>
+    )}
+
+    {showTopUpModal && (
+      <PointTopUpModal
+        onClose={() => setShowTopUpModal(false)}
+        onSuccess={() => loadWallet()}
+      />
+    )}
+    </>
   )
 }
 

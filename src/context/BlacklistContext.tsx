@@ -1,7 +1,6 @@
 'use client'
 
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react'
-import { usePathname } from 'next/navigation'
 import { organizationApi } from '@/lib/api/organization.api'
 
 interface BlacklistContextValue {
@@ -18,7 +17,6 @@ const BlacklistContext = createContext<BlacklistContextValue>(defaultValue)
 
 export function BlacklistProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<BlacklistContextValue>(defaultValue)
-  const pathname = usePathname()
 
   const check = useCallback(async () => {
     try {
@@ -37,10 +35,16 @@ export function BlacklistProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  // Re-check on first load and whenever the user navigates to a different page.
+  // Re-check on first load, then on an interval — NOT on every pathname change.
+  // GetIpPolicyStatus does 2+ uncached DB round-trips (seen taking up to ~10s in dev),
+  // and this provider wraps the whole dashboard, so depending on `pathname` fired it on
+  // every single menu click app-wide, contending with that page's own real fetch for
+  // DB/thread-pool capacity and making every navigation feel sluggish.
   useEffect(() => {
     check()
-  }, [check, pathname])
+    const interval = setInterval(check, 5 * 60 * 1000)
+    return () => clearInterval(interval)
+  }, [check])
 
   return (
     <BlacklistContext.Provider value={status}>

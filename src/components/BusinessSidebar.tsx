@@ -26,6 +26,29 @@ const GENERAL_INFO_ITEMS = [
       </svg>
     ),
   },
+  {
+    href: '/business/point-wallet',
+    labelKey: 'pointWallet' as const,
+    icon: (
+      <svg className="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M6 3h9l5 6-10 12L4 9l2-6z" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4 9h16M11 3L8 9l4 12 4-12-3-6" />
+      </svg>
+    ),
+  },
+]
+
+// แยกจาก GENERAL_INFO_ITEMS ด้วย divider เหมือน PaymentSidebar ของ Please Payment
+const STANDALONE_ITEMS = [
+  {
+    href: '/business/purchase-history',
+    labelKey: 'purchaseHistory' as const,
+    icon: (
+      <svg className="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 11H4L5 9z" />
+      </svg>
+    ),
+  },
 ]
 
 export default function BusinessSidebar() {
@@ -67,6 +90,29 @@ export default function BusinessSidebar() {
 
       <nav className="flex flex-col gap-1 px-2">
         {GENERAL_INFO_ITEMS.map((item) => {
+          const isActive = pathname.startsWith(item.href)
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              title={collapsed ? t.nav[item.labelKey] : undefined}
+              className={clsx(
+                'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
+                collapsed && 'justify-center px-2',
+                isActive
+                  ? 'bg-white/20 text-white'
+                  : 'text-white/75 hover:bg-white/15 hover:text-white'
+              )}
+            >
+              {item.icon}
+              {!collapsed && <span className="truncate">{t.nav[item.labelKey]}</span>}
+            </Link>
+          )
+        })}
+
+        <div className="my-2 border-t border-white/10" />
+
+        {STANDALONE_ITEMS.map((item) => {
           const isActive = pathname.startsWith(item.href)
           return (
             <Link

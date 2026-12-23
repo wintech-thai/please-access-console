@@ -171,7 +171,7 @@ export default function NavbarTenant() {
                     >
                       {t.nav[item.labelKey]}
                     </Link>
-                    {i < 2 && <div className="border-t border-gray-100" />}
+                    {i < BUSINESS_SUB_ITEMS.length - 1 && <div className="border-t border-gray-100" />}
                   </div>
                 ))}
               </div>
@@ -301,7 +301,7 @@ export default function NavbarTenant() {
                   >
                     {t.nav[item.labelKey]}
                   </Link>
-                  {i < 2 && <div className="border-t border-white/10" />}
+                  {i < BUSINESS_SUB_ITEMS.length - 1 && <div className="border-t border-white/10" />}
                 </div>
               ))}
             </div>

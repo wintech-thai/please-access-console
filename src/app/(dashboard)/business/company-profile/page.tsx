@@ -6,6 +6,7 @@ import { useLang } from '@/context/LanguageContext'
 import { organizationApi } from '@/lib/api/organization.api'
 import type { CompanyProfile } from '@/lib/api/types'
 import clsx from 'clsx'
+import { useOrgChange } from '@/hooks/useOrgChange'
 
 const MAX_FILE_SIZE = 1 * 1024 * 1024
 const MAX_DIMENSION = 512
@@ -61,12 +62,17 @@ export default function CompanyProfilePage() {
   const [saved, setSaved] = useState<FormState>({ orgNameTh: '', orgNameEn: '', contactNameTh: '', contactNameEn: '', addressTh: '', addressEn: '', phone: '', email: '', taxId: '', website: '', logoImageBase64: null })
   const [form, setForm] = useState<FormState>({ ...saved })
 
-  useEffect(() => {
+  const fetchProfile = () => {
+    setLoading(true)
+    setEditing(false)
     organizationApi.getCompanyProfile()
       .then(res => { const s = toFormState(res.data); setSaved(s); setForm(s) })
       .catch((err: unknown) => toast.error(err instanceof Error ? err.message : cp.loadError))
       .finally(() => setLoading(false))
-  }, [])
+  }
+
+  useEffect(fetchProfile, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useOrgChange(fetchProfile)
 
   const handleEdit = () => setEditing(true)
   const handleCancelClick = () => setShowCancelConfirm(true)

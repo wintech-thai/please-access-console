@@ -6,6 +6,7 @@ import { useLang } from '@/context/LanguageContext'
 import { organizationApi } from '@/lib/api/organization.api'
 import type { OrganizationPolicyData, IpPolicyCheckResult } from '@/lib/api/types'
 import clsx from 'clsx'
+import { useOrgChange } from '@/hooks/useOrgChange'
 
 function parseCsvList(value?: string | null): string[] {
   if (!value) return []
@@ -53,7 +54,8 @@ export default function TenantBlacklistPage() {
   const [policy, setPolicy] = useState<OrganizationPolicyData | null>(null)
   const [ipStatus, setIpStatus] = useState<IpPolicyCheckResult | null>(null)
 
-  useEffect(() => {
+  const fetchData = () => {
+    setLoading(true)
     Promise.all([organizationApi.getOrganizationPolicy(), organizationApi.getIpPolicyStatus()])
       .then(([policyRes, statusRes]) => {
         const data = policyRes.data as any
@@ -62,7 +64,10 @@ export default function TenantBlacklistPage() {
       })
       .catch((err: unknown) => toast.error(err instanceof Error ? err.message : tb.loadFailed))
       .finally(() => setLoading(false))
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }
+
+  useEffect(fetchData, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useOrgChange(fetchData)
 
   if (loading) {
     return (

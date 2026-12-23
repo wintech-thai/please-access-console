@@ -24,6 +24,7 @@ export default function UpdateCustomRolePage() {
   const [tagInput, setTagInput] = useState('')
   const [permGroups, setPermGroups] = useState<ControllerPermissions[]>([])
   const [permSearch, setPermSearch] = useState('')
+  const [showOnlySelected, setShowOnlySelected] = useState(false)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [isDirty, setIsDirty] = useState(false)
@@ -118,11 +119,11 @@ export default function UpdateCustomRolePage() {
   const filteredGroups = permGroups
     .map(g => ({
       ...g,
-      apiPermissions: q
-        ? g.apiPermissions.filter(p => p.apiName.toLowerCase().includes(q))
-        : g.apiPermissions,
+      apiPermissions: g.apiPermissions
+        .filter(p => !showOnlySelected || p.isAllowed)
+        .filter(p => !q || p.apiName.toLowerCase().includes(q)),
     }))
-    .filter(g => g.apiPermissions.length > 0 || g.controllerName.toLowerCase().includes(q))
+    .filter(g => g.apiPermissions.length > 0 || (!showOnlySelected && g.controllerName.toLowerCase().includes(q)))
 
   const totalSelected = permGroups.reduce((s, g) => s + g.apiPermissions.filter(p => p.isAllowed).length, 0)
   const totalPerms = permGroups.reduce((s, g) => s + g.apiPermissions.length, 0)
@@ -206,14 +207,25 @@ export default function UpdateCustomRolePage() {
             )}
           </div>
 
-          <div className="relative max-w-sm mb-4">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input
-              value={permSearch}
-              onChange={e => setPermSearch(e.target.value)}
-              placeholder={t.customRoles.searchPermissions}
-              className="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-white"
-            />
+          <div className="flex flex-wrap items-center gap-3 mb-4">
+            <div className="relative max-w-sm flex-1 min-w-56">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <input
+                value={permSearch}
+                onChange={e => setPermSearch(e.target.value)}
+                placeholder={t.customRoles.searchPermissions}
+                className="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-white"
+              />
+            </div>
+            <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer select-none flex-shrink-0">
+              <input
+                type="checkbox"
+                checked={showOnlySelected}
+                onChange={e => setShowOnlySelected(e.target.checked)}
+                className="rounded border-gray-300 text-primary-600 focus:ring-primary-500 w-4 h-4"
+              />
+              {t.customRoles.showOnlySelected}
+            </label>
           </div>
 
           {filteredGroups.length === 0 ? (

@@ -62,6 +62,8 @@ export interface TenantItem {
   orgCreatedDate?: string | null
   portalPageCount?: number | null
   realmCount?: number | null
+  paymentGatewayId?: string | null
+  currentPointBalance?: number | null
 }
 
 export interface GetTenantsPayload {
@@ -87,6 +89,150 @@ export interface UpdateTenantPayload {
   Phone?: string
   Tags?: string
   Status?: string
+  PaymentGatewayId?: string | null
+}
+
+// ─── Payment Gateway ────────────────────────────────────────────────────────
+
+export interface PaymentGatewayItem {
+  id: string
+  orgId?: string | null
+  scheme?: string | null          // "PleasePayment" — กำหนดได้แค่ตอน Add เท่านั้น
+  code?: string | null
+  description?: string | null
+  endpointBaseUrl?: string | null
+  endpointOrgId?: string | null
+  endpointMerchantId?: string | null
+  apiKey?: string | null          // secret, ไม่ return กลับมาตอนแสดง list
+  tags?: string | null
+  createdDate?: string | null
+}
+
+export interface GetPaymentGatewaysPayload {
+  FullTextSearch?: string
+  Scheme?: string
+  Offset?: number
+  Limit?: number
+}
+
+export interface AddPaymentGatewayPayload {
+  Scheme: string
+  Code: string
+  Description?: string
+  EndpointBaseUrl?: string
+  EndpointOrgId?: string
+  EndpointMerchantId?: string
+  ApiKey?: string
+  Tags?: string
+}
+
+export interface UpdatePaymentGatewayPayload {
+  Code: string
+  Description?: string
+  EndpointBaseUrl?: string
+  EndpointOrgId?: string
+  EndpointMerchantId?: string
+  ApiKey?: string
+  Tags?: string
+}
+
+// ─── Wallet / Point ─────────────────────────────────────────────────────────
+
+export interface WalletItem {
+  id?: string | null
+  orgId?: string | null
+  refId?: string | null
+  pointBalance?: number | null
+  pointBalanceDecimal?: number | null
+  status?: string | null
+  createdDate?: string | null
+  name?: string | null
+  tags?: string | null
+  description?: string | null
+}
+
+export interface PointTxItem {
+  id?: string | null
+  walletId?: string | null
+  orgId?: string | null
+  createdDate?: string | null
+  tags?: string | null
+  tags2?: string | null
+  description?: string | null
+  txAmount?: number | null
+  txAmountDecimal?: number | null
+  txType?: number | null
+  previousBalance?: number | null
+  previousBalanceDecimal?: number | null
+  currentBalance?: number | null
+  currentBalanceDecimal?: number | null
+}
+
+export interface AddPointPayload {
+  Tags?: string
+  Description?: string
+  TxAmount?: number
+  TxAmountDecimal?: number
+}
+
+export interface GetPointTxsPayload {
+  Offset?: number
+  Limit?: number
+}
+
+export interface BankItem {
+  bankCode: string
+  bankName?: string | null
+  bankShortName?: string | null
+  bankNameEng?: string | null
+  bankNameTh?: string | null
+  qrSupportFlag?: boolean | null
+  type?: string | null
+}
+
+export interface PurchaseCashItem {
+  id?: string | null
+  orgId?: string | null
+  code?: string | null
+  documentNo?: string | null
+  description?: string | null
+  documentType?: string | null
+  documentSubType?: string | null
+  documentDate?: string | null
+  totalPrice?: number | null
+  netAmount?: number | null
+  grandTotal?: number | null
+  status?: string | null
+  rejectReason?: string | null
+  documentParams?: string | null
+  createdDate?: string | null
+  updatedDate?: string | null
+  approvedDate?: string | null
+  statusDate?: string | null
+}
+
+export interface PurchaseCashResult {
+  status?: string | null
+  description?: string | null
+  accountDoc?: PurchaseCashItem | null
+}
+
+export interface PointTopUpQrParams {
+  qrCode?: string | null
+  qrCodeImageBase64?: string | null
+  paymentUrl?: string | null
+  externalPaymentRequestId?: string | null
+  generatedAmount?: number | null
+  payinBankCode?: string | null
+  payinBankAccountNo?: string | null
+  payinBankAccountName?: string | null
+  payinPromptPayId?: string | null
+  slipUploadUrl?: string | null
+  paymentStatusUrl?: string | null
+  expireAt?: string | null
+  websocketPath?: string | null
+  sessionId?: string | null
+  gatewayBaseUrl?: string | null
 }
 
 export interface MVOrganization {

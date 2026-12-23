@@ -178,6 +178,23 @@ function TenantUsersContent() {
     })
   }
 
+  const handleForceDeleteUser = (user: OrgUserItem) => {
+    setConfirm({
+      title: t.tenant.confirmForceDeleteUser,
+      onConfirm: async () => {
+        setConfirm(null)
+        try {
+          if (!tenant?.orgCustomId) return
+          await tenantApi.forceDeleteOrgUser(tenant.orgCustomId, user.orgUserId)
+          toast.success(t.tenant.deleteUserSuccess)
+          await refreshUsers(tenant.orgCustomId)
+        } catch (err: unknown) {
+          toast.error(err instanceof Error ? err.message : t.tenant.failedToDeleteUser)
+        }
+      },
+    })
+  }
+
   const handleGetResetLink = async (user: OrgUserItem) => {
     if (!tenant?.orgCustomId) return
     setResetLinkModal({ open: true, loading: true })
@@ -494,6 +511,13 @@ function TenantUsersContent() {
                               danger: true,
                               hidden: !isPending,
                               onClick: () => handleDeleteUser(user),
+                            },
+                            {
+                              label: t.tenant.forceDeleteUser,
+                              icon: <Trash2 className="w-4 h-4" />,
+                              danger: true,
+                              hidden: isPending,
+                              onClick: () => handleForceDeleteUser(user),
                             },
                           ]} />
                         </td>

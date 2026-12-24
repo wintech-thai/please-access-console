@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { cache } from 'react'
 import { Toaster } from 'sonner'
 import { BrandProvider, type AdminConfig } from '@/context/BrandContext'
 import './globals.css'
@@ -6,7 +7,10 @@ import './globals.css'
 const BACKEND_URL = process.env.BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || ''
 const APP_TYPE = 'PLEASE-ACCESS'
 
-async function fetchInitialBrandConfig(): Promise<AdminConfig | null> {
+// Wrapped in React.cache() so generateMetadata() and RootLayout() below share one
+// backend call per request instead of two — this fetch is uncached (no-store), which
+// makes the whole app dynamic, so it re-runs on every single client-side navigation.
+const fetchInitialBrandConfig = cache(async (): Promise<AdminConfig | null> => {
   try {
     const res = await fetch(
       `${BACKEND_URL}/admin-api/AdminConfiguration/org/global/action/GetBrandConfig`,
@@ -16,7 +20,7 @@ async function fetchInitialBrandConfig(): Promise<AdminConfig | null> {
     const raw = await res.json()
     return (raw?.configuration ?? raw?.data ?? raw) as AdminConfig
   } catch { return null }
-}
+})
 
 export async function generateMetadata(): Promise<Metadata> {
   const config = await fetchInitialBrandConfig()
